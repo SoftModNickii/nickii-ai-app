@@ -3,7 +3,7 @@
 
 import {
   clear, h, LiveSender, ServerClock, type ConsoleStats, type LiveState, type InboxRow, type LineEntry, type Message, type OperatorEventName,
-  type OperatorStatus,
+  type OperatorStatus, type Report,
 } from '@nickii/shared';
 import { ComposeTiming } from './compose_timing';
 import type { ConsoleBackend, OperatorEventInput, Unsubscribe } from './console_backend';
@@ -48,6 +48,8 @@ export class ConsoleApp {
   private withMic = false;
   private headPanel: HeadPanel | null = null;
   private online = new Set<string>();
+  private reports: Report[] = [];
+  private terms: string[] = [];
   private subs: Unsubscribe[] = [];
   private timers: ReturnType<typeof setInterval>[] = [];
   private failedEvents: OperatorEventInput[] = [];
@@ -107,6 +109,7 @@ export class ConsoleApp {
       this.b.loadInbox(), this.b.loadStatus(), this.b.loadLine(), this.b.lastHeartbeat(),
     ]);
     await this.refreshStats();
+    await this.reloadSafety();
     this.subs.push(
       this.b.onMessage((m) => void this.onMessage(m)),
       this.b.onLineChange(() => void this.reloadLine()),
@@ -116,6 +119,7 @@ export class ConsoleApp {
       setInterval(() => { this.renderInbox(); this.renderHealth(); }, 1000),
       setInterval(() => void this.syncClock(), this.o.clockSyncMs ?? 10 * 60_000),
       setInterval(() => void this.refreshStats(), this.o.statsMs ?? 10_000),
+      setInterval(() => void this.reloadSafety(), this.o.statsMs ?? 10_000),
     );
     this.renderAll();
   }
@@ -184,7 +188,16 @@ export class ConsoleApp {
     const inviteBtn = h('button', { type: 'button', class: 'btn secondary' }, 'Invite to line');
     inviteBtn.onclick = () => void this.invite();
     e.composer = h('div', { class: 'composer' }, replyBox, h('div', { class: 'row' }, inviteBtn, sendBtn));
+    e.blockBtn = h('button', { type: 'button', class: 'btn secondary small' }, 'Block');
+    e.blockBtn.onclick = () => void this.toggleBlock();
     e.notice = h('p', { class: 'notice', attrs: { role: 'status' } });
+    e.reports = h('div', { class: 'reports' });
+    e.terms = h('div', { class: 'terms' });
+    const termInput = h('input', { placeholder: 'word or phrase', attrs: { 'aria-label': 'Filter term' } });
+    const termBtn = h('button', { type: 'button', class: 'btn secondary small' }, 'Add term');
+    termBtn.onclick = () => void this.addTerm(termInput);
+    termInput.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); void this.addTerm(termInput); } };
+    e.termRow = h('div', { class: 'row' }, termInput, termBtn);
     e.line = h('div', { class: 'line' });
     e.preview = h('video', { class: 'cam-preview', autoplay: true, playsInline: true, muted: true, hidden: true });
     e.camStatus = h('p', { class: 'quiet small' });
@@ -222,10 +235,12 @@ export class ConsoleApp {
       e.stats,
       nav,
       h('section', { class: 'col col-inbox' }, h('h2', {}, 'Inbox'), e.inbox),
-      h('section', { class: 'col col-thread' }, e.threadHead, e.messages, e.composer, e.notice),
+      h('section', { class: 'col col-thread' }, h('div', { class: 'thread-bar' }, e.threadHead, e.blockBtn), e.messages, e.composer, e.notice),
       h('section', { class: 'col col-control' },
         h('h2', {}, 'Holding line'), e.line, e.preview, e.camStatus,
         h('h2', {}, 'Push to all'), bc, bcBtn,
+        h('h2', {}, 'Reports'), e.reports,
+        h('h2', {}, 'Filter terms'), e.terms, e.termRow,
         h('h2', {}, 'Face capture'), e.faceDetail,
         h('h2', {}, 'Head scan'), this.headPanel.el));
     clear(this.o.root);
@@ -244,6 +259,70 @@ export class ConsoleApp {
     this.renderThread();
     this.renderLine();
     this.renderHealth();
+    this.renderSafety();
+  }
+
+  // ------------------------------------------------------------------ safety: block, reports, filter terms
+
+  private async reloadSafety() {
+    [this.reports, this.terms] = await Promise.all([
+      this.b.loadReports().catch(() => this.reports),
+      this.b.loadBlockedTerms().catch(() => this.terms),
+    ]);
+    this.renderSafety();
+  }
+
+  private renderSafety() {
+    if (!this.el.reports) return;
+    this.el.reports.replaceChildren(...(this.reports.length === 0 ? [h('p', { class: 'quiet small' }, 'No open reports')] : this.reports.map((r) => {
+      const who = this.inbox.find((x) => x.participant_id === r.participant_id)?.pseudonym ?? r.participant_id.slice(0, 8);
+      const done = h('button', { type: 'button', class: 'btn secondary small' }, 'Handled');
+      done.onclick = async () => {
+        await this.b.handleReport(r.id, 'handled in console');
+        this.reports = this.reports.filter((x) => x.id !== r.id);
+        this.renderSafety();
+      };
+      const open = h('button', { type: 'button', class: 'btn secondary small' }, 'Open thread');
+      open.onclick = () => void this.openThread(r.participant_id);
+      return h('div', { class: 'report' }, h('span', { class: 'who' }, who), h('p', {}, r.reason), h('div', { class: 'row' }, open, done));
+    })));
+    this.el.terms!.replaceChildren(...(this.terms.length === 0 ? [h('p', { class: 'quiet small' }, 'No filter terms. Messages containing a term are marked ⚑ in the inbox and thread.')] : this.terms.map((t) => {
+      const rm = h('button', { type: 'button', class: 'btn secondary small' }, '×');
+      rm.onclick = async () => {
+        await this.b.removeBlockedTerm(t);
+        this.terms = this.terms.filter((x) => x !== t);
+        this.renderSafety();
+      };
+      return h('span', { class: 'term' }, t, rm);
+    })));
+  }
+
+  private async addTerm(input: HTMLInputElement) {
+    const term = input.value.trim();
+    if (term.length < 2) return;
+    await this.b.addBlockedTerm(term);
+    this.terms = [...this.terms, term].sort();
+    input.value = '';
+    this.renderSafety();
+  }
+
+  private async toggleBlock() {
+    const row = this.inbox.find((r) => r.participant_id === this.selected);
+    if (!row) return;
+    if (row.blocked_at) {
+      await this.b.unblock(row.participant_id);
+      await this.log('unblock', {}, row.participant_id);
+      this.setNotice(`${row.pseudonym} unblocked`);
+    } else {
+      const reason = window.prompt('Reason (kept in the record)', '') ?? null;
+      if (reason === null) return;
+      await this.b.block(row.participant_id, reason);
+      await this.log('block', { reason }, row.participant_id);
+      this.setNotice(`${row.pseudonym} blocked`);
+    }
+    this.inbox = await this.b.loadInbox().catch(() => this.inbox);
+    this.renderInbox();
+    this.renderThread();
   }
 
   private renderStatus() {
@@ -285,8 +364,11 @@ export class ConsoleApp {
     this.el.inbox.replaceChildren(...rows.map((r) => {
       const waiting = r.waiting_since_t_ms !== null;
       const online = this.online.has(r.participant_id);
-      const li = h('li', { class: `${waiting ? 'waiting' : ''} ${r.participant_id === this.selected ? 'selected' : ''} ${online ? 'online' : ''}` },
-        h('span', { class: 'who' }, r.pseudonym, online ? h('span', { class: 'online-dot', title: 'online now' }) : null),
+      const li = h('li', { class: `${waiting ? 'waiting' : ''} ${r.participant_id === this.selected ? 'selected' : ''} ${online ? 'online' : ''} ${r.blocked_at ? 'blocked' : ''}` },
+        h('span', { class: 'who' }, r.pseudonym,
+          online ? h('span', { class: 'online-dot', title: 'online now' }) : null,
+          r.has_flagged ? h('span', { class: 'flag', title: 'contains a filter term' }, ' ⚑') : null,
+          r.blocked_at ? h('span', { class: 'blocked-mark', title: 'blocked' }, ' blocked') : null),
         h('span', { class: 'when' }, waiting ? formatWait(now - r.waiting_since_t_ms!) : ''),
         h('span', { class: 'what' }, r.last_in_body ?? ''));
       li.onclick = () => void this.openThread(r.participant_id);
@@ -299,9 +381,11 @@ export class ConsoleApp {
   private renderThread() {
     const row = this.inbox.find((r) => r.participant_id === this.selected);
     this.el.composer!.hidden = !this.selected;
-    this.el.threadHead!.textContent = row ? row.pseudonym : 'Pick a conversation';
+    this.el.threadHead!.textContent = row ? `${row.pseudonym}${row.blocked_at ? ' · blocked' : ''}` : 'Pick a conversation';
+    this.el.blockBtn!.hidden = !row;
+    this.el.blockBtn!.textContent = row?.blocked_at ? 'Unblock' : 'Block';
     this.el.messages!.replaceChildren(...this.thread.map((m) =>
-      h('p', { class: `msg ${m.sender}` }, m.body)));
+      h('p', { class: `msg ${m.sender} ${m.flagged ? 'flagged' : ''}`, title: m.flagged ? 'contains a filter term' : '' }, m.flagged ? '⚑ ' : '', m.body)));
     this.el.messages!.scrollTop = this.el.messages!.scrollHeight;
     this.el.notice!.textContent = this.notice;
   }

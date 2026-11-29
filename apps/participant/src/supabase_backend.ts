@@ -46,6 +46,12 @@ export function supabaseBackend(client: SupabaseClient): Backend {
       }));
     },
 
+    async myInfo() {
+      const row = check(await client.from('participants').select('pseudonym, archive_quotes_ok').eq('id', uid()).single());
+      if (!row) throw new Error('not a participant');
+      return { code: row.pseudonym as string, archiveQuotesOk: Boolean(row.archive_quotes_ok) };
+    },
+
     async setArchiveQuotes(ok) {
       check(await client.rpc('set_archive_quotes', { p_ok: ok }));
     },

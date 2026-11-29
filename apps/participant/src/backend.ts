@@ -13,6 +13,8 @@ export interface Backend {
   hasAgreed(): Promise<boolean>;
   /** Records the consent (migration 0004 record_consent). ageConfirmed must be true. */
   acceptAgreement(version: string, platform: string, consent: Consent): Promise<void>;
+  /** The participant's code (pseudonym) and current archive choice, for the Info screen. */
+  myInfo(): Promise<{ code: string; archiveQuotesOk: boolean }>;
   /** Switch the optional "quotes in the public archive" consent on or off. */
   setArchiveQuotes(ok: boolean): Promise<void>;
   /** Deletes this participant's account and everything attached to it (GDPR Art. 17). */

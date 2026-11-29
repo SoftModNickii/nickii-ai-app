@@ -311,3 +311,42 @@ describe('holding line and direct transmission', () => {
     expect(demo.state.events.map((e) => e.name)).toContain('line_left');
   });
 });
+
+describe('info', () => {
+  it('shows the code and archive choice; report and delete go to the backend', async () => {
+    const demo = demoBackend({ agreed: true });
+    await launch({}, demo);
+    button(/^i$/).click();
+    await settle();
+    expect(text()).toContain('p_demo1234');
+    expect(text()).toContain('Delete my data');
+    expect(text()).not.toContain('Nickii Schamborski is live'); // no human status leaks here either
+
+    checkbox('archive').click();
+    await settle();
+    expect(demo.state.archiveQuotesOk).toBe(true);
+
+    root.querySelector<HTMLTextAreaElement>('textarea[name="report"]')!.value = 'something felt wrong';
+    button(/Send report/).click();
+    await settle();
+    expect(demo.state.reports).toEqual(['something felt wrong']);
+    expect(text()).toContain('Sent. Thank you.');
+
+    // Delete needs a second tap.
+    button(/^Delete my data$/).click();
+    expect(demo.state.deleted).toBe(false);
+    button(/Yes, delete everything/).click();
+    await settle();
+    expect(demo.state.deleted).toBe(true);
+    expect(demo.state.messages).toHaveLength(0);
+  });
+
+  it('close returns to the chat', async () => {
+    await launch({}, demoBackend({ agreed: true }));
+    button(/^i$/).click();
+    await settle();
+    button(/Close/).click();
+    expect(root.querySelector('.info')).toBeNull();
+    expect(text()).toContain('CHAT');
+  });
+});

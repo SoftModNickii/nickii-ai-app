@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   measureServerOffset, supabaseLiveSignal, type ConsoleStats, type LiveSignal, type InboxRow, type LineEntry, type Message, type OperatorEventName,
-  type OperatorStatus,
+  type OperatorStatus, type Report,
 } from '@nickii/shared';
 import type { HeartbeatData } from './face_health';
 
@@ -48,6 +48,15 @@ export interface ConsoleBackend {
 
   /** Signalling channel for the live video to one participant's phone. */
   liveSignal(participantId: string): LiveSignal;
+
+  // Safety (migration 0004): block, reports, word filter.
+  block(participantId: string, reason: string): Promise<void>;
+  unblock(participantId: string): Promise<void>;
+  loadReports(): Promise<Report[]>;
+  handleReport(id: string, note: string): Promise<void>;
+  loadBlockedTerms(): Promise<string[]>;
+  addBlockedTerm(term: string): Promise<void>;
+  removeBlockedTerm(term: string): Promise<void>;
 
   logEvent(e: OperatorEventInput): Promise<void>;
   lastHeartbeat(): Promise<{ t_ms: number; data: HeartbeatData } | null>;
@@ -169,6 +178,29 @@ export function supabaseConsoleBackend(client: SupabaseClient): ConsoleBackend {
 
     liveSignal(participantId) {
       return supabaseLiveSignal(client, participantId);
+    },
+
+    async block(participantId, reason) {
+      check(await client.rpc('block_participant', { p_participant: participantId, p_reason: reason }));
+    },
+    async unblock(participantId) {
+      check(await client.rpc('unblock_participant', { p_participant: participantId }));
+    },
+    async loadReports() {
+      return check(await client.from('reports').select('*').is('handled_at', null).order('created_at')) as Report[];
+    },
+    async handleReport(id, note) {
+      check(await client.from('reports').update({ handled_at: new Date().toISOString(), handled_note: note }).eq('id', id));
+    },
+    async loadBlockedTerms() {
+      const rows = check(await client.from('blocked_terms').select('term').order('term')) as Array<{ term: string }>;
+      return rows.map((r) => r.term);
+    },
+    async addBlockedTerm(term) {
+      check(await client.from('blocked_terms').insert({ term }));
+    },
+    async removeBlockedTerm(term) {
+      check(await client.from('blocked_terms').delete().eq('term', term));
     },
 
     async logEvent(e) {

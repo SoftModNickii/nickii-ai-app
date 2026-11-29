@@ -64,6 +64,7 @@ export function demoBackend(opts: { agreed?: boolean } = {}): DemoHandle {
       state.agreed = true;
       state.archiveQuotesOk = consent.archiveQuotesOk;
     },
+    async myInfo() { return { code: 'p_demo1234', archiveQuotesOk: state.archiveQuotesOk }; },
     async setArchiveQuotes(ok) { state.archiveQuotesOk = ok; },
     async deleteMyData() { state.deleted = true; state.agreed = false; state.messages = []; state.events = []; },
     async report(reason) { state.reports.push(reason); },

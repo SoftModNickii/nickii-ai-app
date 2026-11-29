@@ -76,6 +76,18 @@ export interface InboxRow {
   last_in_body: string | null;
   last_out_t_ms: number | null;
   waiting_since_t_ms: number | null;   // null = Nickii answered last
+  blocked_at?: string | null;          // migration 0005
+  has_flagged?: boolean;               // migration 0005: a flagged message is waiting
+}
+
+export interface Report {
+  id: string;
+  participant_id: string;
+  message_id: string | null;
+  reason: string;
+  created_at: string;
+  handled_at: string | null;
+  handled_note: string | null;
 }
 
 export interface ClockSyncRow {
@@ -90,7 +102,7 @@ export const OPERATOR_EVENTS = [
   'state_live', 'state_away', 'thread_opened', 'thread_closed',
   'compose_start', 'compose_pause', 'compose_delete', 'compose_send',
   'push_sent', 'push_broadcast', 'line_invite', 'transmission_start', 'transmission_end',
-  'loop_started', 'mask_clip', 'face_capture_heartbeat',
+  'loop_started', 'mask_clip', 'face_capture_heartbeat', 'block', 'unblock',
 ] as const;
 export type OperatorEventName = (typeof OPERATOR_EVENTS)[number];
 

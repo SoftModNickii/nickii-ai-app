@@ -12,6 +12,7 @@ export interface MainScreenHandlers {
   onComposeStart(): void;
   onSend(text: string, inputMethod: InputMethod): Promise<boolean>;
   onLeaveLine(): void;
+  onInfoTap(): void;
 }
 
 export class MainScreen {
@@ -69,9 +70,11 @@ export class MainScreen {
     });
     this.sendBtn.disabled = true;
 
+    const info = h('button', { type: 'button', class: 'info-btn', attrs: { 'aria-label': 'Info' } }, 'i');
+    info.onclick = () => handlers.onInfoTap();
     this.el = h('section', { class: 'main mode-chat' },
       h('header', { class: 'top' },
-        h('div', { class: 'wordmark' }, LABELS.wordmark),
+        h('div', { class: 'wordmark' }, LABELS.wordmark), info,
         h('nav', { class: 'modes', attrs: { role: 'tablist' } },
           this.tabs.chat, h('span', { class: 'dot' }, '·'), this.tabs.line, h('span', { class: 'dot' }, '·'), this.tabs.live)),
       h('div', { class: 'stage' }, this.headSlot, this.video, this.word, this.sentence, this.lineInfo),

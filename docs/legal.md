@@ -22,15 +22,13 @@ Arts in Chicago, or a Künstlerberatung in Germany; usually free or cheap).
 Links: https://gdpr-info.eu/art-7-gdpr/ · https://gdpr-info.eu/art-13-gdpr/ · https://gdpr-info.eu/art-17-gdpr/ ·
 https://www.ilga.gov/legislation/ilcs/ilcs3.asp?ActID=3004 (BIPA) · https://developer.apple.com/app-store/review/guidelines/
 
-## 2. Still to do in the app (small)
+## 2. In the app (done 28 Nov 2026)
 
-- **Info screen** in the participant app: show the participant code, the archive toggle, "Delete my
-  data", "Report", links to the three legal pages. The backend methods exist (`setArchiveQuotes`,
-  `deleteMyData`, `report`); the screen does not yet. Nickii decides where it sits in the design.
-- **Console**: show `flagged` messages differently, list open `reports`, block/unblock buttons,
-  edit `blocked_terms`. The database side is done and tested.
-- **Push subscriptions and presence must be deleted within 30 days after the performance** (the policy
-  promises it). One SQL statement; add it to docs/runbook.md "after the performance".
+- **Info screen** (small "i" top right; Nickii may move it): participant code, archive toggle,
+  Report, Delete my data (two taps), links to the legal pages and the work page, contact.
+- **Console**: ⚑ on flagged messages and inbox rows, Block/Unblock in the thread bar (reason is
+  recorded as an operator event), open Reports with "Handled", Filter terms editor (migration 0005).
+- **After the performance**: push subscriptions and presence deleted within 30 days — docs/runbook.md.
 
 ## 3. Nickii's own decisions and actions
 

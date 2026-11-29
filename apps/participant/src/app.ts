@@ -6,6 +6,7 @@ import {
   type Mode, type OperatorStatus, type Platform, type StreamOptions,
 } from '@nickii/shared';
 import { AGREEMENT_VERSION, type Consent } from './agreement';
+import { infoScreen } from './info_screen';
 import type { Backend, Unsubscribe } from './backend';
 import { GATE, type Lang } from './copy';
 import { EventLog } from './event_log';
@@ -158,6 +159,27 @@ export class ParticipantApp {
     return true;
   }
 
+  // ------------------------------------------------------------------ info
+
+  private info: HTMLElement | null = null;
+
+  private openInfo() {
+    if (this.info) return;
+    const backend = this.o.backend!;
+    this.info = infoScreen(this.o.lang, {
+      loadInfo: () => backend.myInfo(),
+      setArchiveQuotes: (ok) => backend.setArchiveQuotes(ok),
+      report: (reason) => backend.report(reason),
+      deleteMyData: async () => {
+        await backend.deleteMyData();
+        // Start over: the account is gone, so the next launch shows the agreement again.
+        try { location.reload(); } catch { /* jsdom */ }
+      },
+      onClose: () => { this.info?.remove(); this.info = null; },
+    });
+    this.o.root.append(this.info);
+  }
+
   // ------------------------------------------------------------------ main UI
 
   private async startMain() {
@@ -167,6 +189,7 @@ export class ParticipantApp {
       onComposeStart: () => this.events.log('compose_start', { mode: this.mode }),
       onSend: (text, method) => this.send(text, method),
       onLeaveLine: () => void this.leaveLine(),
+      onInfoTap: () => this.openInfo(),
     }, this.o.streamOptions, this.o.headStyle);
     clear(this.o.root);
     this.o.root.append(this.main.el);

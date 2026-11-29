@@ -29,13 +29,13 @@ Nickii
 - [ ] Mail 4: immigration attorney, paid consultation — draft without recipient is in the SAIC Gmail drafts; pick the attorney from International Affairs' referral list (asked for in mail 1) or ailalawyer.com
 - [ ] If LCA cannot take it within ~3 weeks: mail 5, paid privacy lawyer
 - [ ] Supabase dashboard → Organization → Legal documents → accept the DPA; note the date in docs/legal.md
-- [ ] Merge PR #8; run migration 0004 on the live project (docs/setup.md step 3)
+- [ ] Merge PR #8; run migrations 0004 and 0005 on the live project (docs/setup.md step 3)
 - [ ] Decide the performance dates (everything below is dated from them)
 
 Claude
 - [x] Migration 0004, consent screen, legal pages, dataset export honours deletions (PR #8)
-- [ ] Info screen in the participant app: participant code, archive toggle, Delete my data, Report, links to the legal pages. Nickii decides placement; Claude proposes one (a small "i" in the CHAT · LINE · LIVE bar)
-- [ ] Console: flagged messages, open reports, block/unblock, blocked-terms editor
+- [x] Info screen in the participant app (small "i" top right; Nickii may move it)
+- [x] Console: flagged messages, open reports, block/unblock, filter-terms editor (migration 0005)
 - [ ] Weekly keep-awake ping for the free Supabase project (GitHub Actions cron) — after checking Supabase's current pause rule
 
 ## Phase 1 — Performance app finished (Jan–Mar 2027)
