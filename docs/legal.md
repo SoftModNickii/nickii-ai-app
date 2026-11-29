@@ -47,12 +47,12 @@ https://www.ilga.gov/legislation/ilcs/ilcs3.asp?ActID=3004 (BIPA) · https://dev
 4. **[Nickii] Retention of her own face data and video.** Her own biometric-like data (blendshapes,
    head pose, optional video) is her decision. Write one sentence in docs/dataset.md on what is kept and
    who may use it later (e.g. model training), so future collaborators have her written permission.
-5. **[Nickii] Visa.** If she is in the US on a student visa, taking money through the app (donations,
-   in-app purchases) can count as unauthorized income. Ask SAIC's International Affairs office before
-   any payment feature is switched on. Until then the donation code stays off (docs/app_store.md §4).
-6. **[Nickii] Tax.** Income from donations or in-app purchases is taxable wherever she is resident.
-   Keep Apple's and the payment provider's statements. Later in Germany: Künstlersozialkasse and
-   Finanzamt treat it as artistic income.
+5. **[Nickii] Visa.** Taking money for the project personally can count as unauthorized income on a
+   student visa. Decided: donations go to a fiscal sponsor (501(c)(3)) and pay only project costs; no
+   payment code in the app at all. Mail 1 in docs/emails.md asks SAIC International Affairs to confirm
+   this setup. Nothing is booked in another person's name (misrepresentation).
+6. **[Nickii] Tax.** With the sponsor model there is no personal income now. Later in Germany, direct
+   donations are taxable artistic income (Finanzamt, Künstlersozialkasse); keep the statements.
 7. **[lawyer] Quick review** of `legal/privacy.html`, `legal/terms.html` and the agreement text,
    especially: liability wording (terms §8), the licence to the participants' texts (§6), and the
    BIPA statement (§9). About an hour of a lawyer's time.

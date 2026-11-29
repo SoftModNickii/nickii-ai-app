@@ -50,9 +50,12 @@ Backend: Supabase (`supabase/`). Dataset tools: `dataset/`.
 - Simple, robust solutions. For anything that can fail during the 7 days, write down how she notices and recovers (docs/runbook.md).
 - Method is described honestly in docs and in any app-store or service review notes; participant UI keeps the illusion.
 - Collect the minimum participant data. The agreement must say plainly that conversations are recorded for an artistic dataset, pseudonymised, and what is kept after the 7 days. Legal setup and open items: docs/legal.md. Any change to `agreement.ts` or the pages in `apps/participant/public/legal/` bumps `AGREEMENT_VERSION`.
-- Money: donations only as described in docs/app_store.md §4 (in-app purchase in the store app, web donations on schamborski.com, never linked). Payment code stays switched off until the visa and tax questions in docs/legal.md are cleared.
+- Money: no payments and no payment links in the app, ever. Donations go to a fiscal sponsor's page linked from schamborski.com; the sponsored fund pays project costs; Nickii receives no income (student visa). Nothing is booked in anyone else's name. docs/plan.md "Money", docs/app_store.md §4.
 - Never add an AI that answers participants on its own unless Nickii explicitly decides that.
 - Secrets (Supabase service key, VAPID private key, LiveKit secret) never go in the repo: `.env` only, listed in `.gitignore`.
+
+## The plan
+Order of events, who does what, decisions taken: docs/plan.md. Mails Nickii sends: docs/emails.md.
 
 ## Open decisions
 Performance dates · disclosure (when participants learn it was her; the legal pages already say a human answers, docs/legal.md §3.1) · holding-line narrative script · 3D mask route (Blender + browser preferred) · AI assist level for Nickii (summaries/drafts she approves) · whether her face video (not just numbers) is recorded · Apple account (pay USD 99/yr herself) · Android via Google Play or web only · where the Info screen (code, archive toggle, delete, report) sits in the design · donation amounts and donor perks.

@@ -57,32 +57,23 @@ Other
 - [ ] EU DSA trader status answered (docs/legal.md §3.8)
 - [ ] Built with the current Xcode/SDK (since 28 Apr 2026: Xcode 26 / iOS 26 SDK; Apple raises this every spring)
 
-## 4. Donations and the donor account
+## 4. Donations and the donor account (decided 28 Nov 2026: fiscal sponsor, nothing in the app)
 
-What Apple allows (checked 28 Nov 2026):
-- Money given inside the app that is in any way connected to the app's content or to "supporting the
-  developer/artist" must go through in-app purchase (Guideline 3.1.1). Apple explicitly allows IAP to
-  "tip" the developer. Forum evidence: external "Donate" / "Support the developer" links are rejected
-  (thread 791096); the person-to-person gift exception 3.2.1(vii) is not applied to the app's own maker.
-- US storefront: external payment links are allowed since May 2025 (Epic ruling), but in December 2025
-  an appeals court let Apple charge a commission on them and limit how prominent they are. Unstable,
-  US-only, not a base for 5 years.
-- Google Play: donations to the developer are also in-app billing; "support the developer" links out
-  are treated the same way.
+Why not in the app: money given inside the app that is connected to the app or to "supporting the
+artist" must go through in-app purchase (Guideline 3.1.1; Apple forum thread 791096 shows "Donate" /
+"Support the developer" links being rejected). Apple keeps 15 %, and the revenue would be personal
+income — which Nickii must not take while on a student visa (docs/legal.md §3.5). External payment
+links on the US storefront exist since 2025 but Apple may charge for them and limit their prominence
+(Dec 2025 appeals ruling); not a 5-year base.
 
-Design that works on both stores and on the web:
-
-| Where | How | Fee | Status |
-| --- | --- | --- | --- |
-| iOS app | In-app purchases: consumable "tips" at 3 amounts (one-off) and one non-consumable "Donor" | Apple 15 % (Small Business Program, < $1M/yr) | Code later; switched off until docs/legal.md §3.5 and §3.6 are cleared |
-| Donor account | The non-consumable purchase *is* the account: StoreKit restores it on all the person's devices via their Apple ID. No login, no password, nothing stored by us. Donor unlocks: name (chosen by them, optional) on the credits wall in the app, a donor mark in the holding line, first invitation to the next live session | – | Same |
-| Website schamborski.com/support | Ko-fi, PayPal or Stripe Payment Link. No Apple cut. The app must not link to it as a way to pay | Provider fee ~3 % | Nickii sets up the account (needs her bank details) |
-| Android / PWA | Web donations only | – | – |
-
-Requirements before switching IAP on: Apple Paid Applications agreement, bank account and tax forms
-in App Store Connect; the visa and tax questions in docs/legal.md. Website donors and app donors are
-two separate lists; linking a web donation to in-app perks would make the web payment "connected to
-digital content" and fall back under 3.1.1, so do not do that.
+What is done instead:
+- A US fiscal sponsor (Fractured Atlas or NYFA) receives tax-deductible donations for the project on
+  its own donation page. `schamborski.com/support` links there. The sponsored fund pays project costs.
+- The app contains no payment and no payment link. The store listing says the app is free.
+- Donor recognition (names on a credits wall, donor mark) lives on the website. A code from the
+  sponsor's thank-you mail that unlocks recognition in the app is only built if Apple's rules allow it
+  — a gift "connected to receiving digital content" falls under 3.1.1, so assume no until checked.
+- Later in Germany: direct donations in Nickii's own name for EU donors; same rule, never inside the app.
 
 ## 5. Build plan (after the performance)
 
@@ -94,7 +85,7 @@ digital content" and fall back under 3.1.1, so do not do that.
 4. Widget extension: Live Activity + home widget; APNs updates from `send_push`.
 5. Offline holding line: bundle head + clips, cache chapters.
 6. Demo mode for review (scripted replies, clearly a demo in the review notes only).
-7. Info screen (docs/legal.md §2), IAP (off), store listing, screenshots.
+7. Info screen (docs/legal.md §2), store listing, screenshots. No IAP.
 8. TestFlight with 10–20 participants from the performance, then submit. Plan 2–6 weeks for review
    rounds.
 
