@@ -19,6 +19,7 @@ Budget cap: USD 1,500 over 5 years (docs/costs.md).
 | 8 | Consent, deletion, blocking, reports and a word filter are in the database (migration 0004); legal pages are part of the app | docs/legal.md §1 |
 | 9 | Hosting: Supabase Free between performances, Pro only in performance months; static files on GitHub Pages/Netlify; a small fixed-price server by the hour for the TURN relay during live weeks | docs/costs.md; no usage-based media clouds |
 | 10 | One maintenance window every February/March, one app update per year, Apple membership renewed by hand | Apple's spring SDK rule; "App Store Improvements" removes stale apps |
+| 11 | One app, many rooms: AI, Works, News, Archive, Calendar, Info; rooms and content are switched from the console, new kinds of rooms ship as modules with a store update | docs/modules.md; lets Nickii add things for years without a rebuild |
 
 ## Phase 0 — Now (Dec 2026)
 
@@ -37,6 +38,18 @@ Claude
 - [x] Info screen in the participant app (small "i" top right; Nickii may move it)
 - [x] Console: flagged messages, open reports, block/unblock, filter-terms editor (migration 0005)
 - [ ] Weekly keep-awake ping for the free Supabase project (GitHub Actions cron) — after checking Supabase's current pause rule
+
+## Phase 0b — Rooms foundation (Dec 2026–Jan 2027)
+
+Claude
+- [ ] Migration 0006 (`modules`, `posts`, `events`, `archive_items`), module registry, room switcher around the AI room
+- [ ] News room + console editor + news push switch + agreement line (bumps `AGREEMENT_VERSION`)
+- [ ] Works room from `schamborski.com/works.json` (small change in the website repo)
+- [ ] Calendar room with .ics; "next session" date in the AI room
+
+Nickii
+- [ ] Decide the room names and order, and how the two bars look (room row + AI's own Chat · Line · Live)
+- [ ] First three posts and the works list text (she writes; Claude only formats)
 
 ## Phase 1 — Performance app finished (Jan–Mar 2027)
 

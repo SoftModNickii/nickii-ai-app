@@ -13,6 +13,7 @@ App for Nickii Schamborski's 7-day durational performance "Nickii AI".
 - `docs/head_scan.md` — scan your head on iPhone/iPad and make it the 3D dots
 - `docs/plan.md` — the whole plan: phases, who does what, decisions taken
 - `docs/emails.md` — the mails Nickii sends in Phase 0
+- `docs/modules.md` — one app, many rooms: portfolio, newsletter, archive, calendar; how features are added
 - `docs/legal.md` — consent, deletion, reports, blocking; what Nickii and a lawyer still check
 - `docs/app_store.md` — the App Store app after the performance: native features for review, donations
 - `docs/package.md` — how app, website, archive and social media link together
