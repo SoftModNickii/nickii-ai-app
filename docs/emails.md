@@ -42,24 +42,46 @@ documentation) on schamborski.com and in exhibitions.
 
 Website: https://schamborski.com
 
-## Mail 3 — Lawyers for the Creative Arts (Chicago), intake
+## Mail 3 — Lawyers for the Creative Arts (Chicago)
 
-Subject: Short review of a privacy policy and terms for an art app
+LCA takes cases through an online form, not by mail: https://law-arts.org/application
+($25 application fee; free help only if household income is within their limit, otherwise they refer
+to a paid lawyer — that is fine too). Text for the form fields:
+
+Art-related activity:
+I'm a media artist working in performance, code, AI and circuit boards, and an MFA student at the
+School of the Art Institute of Chicago. Shown at Ars Electronica 2026; website schamborski.com.
+
+Legal issue:
+I'm building an app for a 7-day performance in which about 200 invited people write to what looks like
+an AI; in fact I answer them myself. Their texts are recorded for an artistic dataset, pseudonymised.
+I have drafted a privacy policy, participation rules and a consent screen and need a lawyer to review
+them once (about an hour). Questions: Illinois BIPA, GDPR (some participants are in the EU), and the
+wording on liability and on the licence to the participants' texts. Documents are ready to send.
+
+## Mail 4 — Immigration attorney (paid consultation)
+
+Find one through the AILA lawyer search (https://www.ailalawyer.com, filter: Chicago, student visas)
+or ask SAIC International Affairs for their referral list. A consultation is usually a flat fee.
+
+Subject: Consultation: art project with donations while on a student visa
 
 Hello,
 
-I'm a media artist and MFA student at SAIC. I'm building an app for a 7-day performance in which
-about 200 invited people write to what looks like an AI; in fact I answer them myself. Their texts are
-recorded for an artistic dataset, pseudonymised. I have drafted a privacy policy, participation rules
-and the consent screen, and I'd like a lawyer to look over them once — about an hour of work, I think.
-Main questions: GDPR (some participants are in the EU), Illinois BIPA, and the wording on liability
-and on the licence to the participants' texts.
-
-Is this something you can take on, and what do you need from me?
+I'm a German artist and MFA student in Chicago. I'm preparing an art project for next year that will
+receive donations through a fiscal sponsor (a 501(c)(3)); the money pays project costs only and I would
+not receive any of it. I'd like a short paid consultation to make sure this is fine with my visa, and
+to understand what I may and may not do around the project (for example an honorarium from an
+institution later). Could you tell me your fee for a consultation and when you have time?
 
 Thanks,
 Nickii Schamborski
-https://schamborski.com
+
+## Mail 5 — Paid privacy lawyer (only if LCA refers out or is slow)
+
+Search: "BIPA attorney Chicago" or "privacy counsel startups Chicago"; ask for a flat fee for a
+document review. Same text as the LCA "Legal issue" above, plus: "I'm happy to pay a flat fee for a
+one-time review of three short documents."
 
 ## Later (not yet)
 

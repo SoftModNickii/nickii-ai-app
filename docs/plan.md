@@ -25,7 +25,9 @@ Budget cap: USD 1,500 over 5 years (docs/costs.md).
 Nickii
 - [ ] Send mail 1 (SAIC International Affairs) — docs/emails.md
 - [ ] Send mail 2 (fiscal sponsor application / first contact) — docs/emails.md
-- [ ] Send mail 3 (Lawyers for the Creative Arts, one-hour review) — docs/emails.md
+- [ ] LCA online application (mail 3 text) — docs/emails.md
+- [ ] Mail 4: immigration attorney, paid consultation — the one professional opinion that matters most
+- [ ] If LCA cannot take it within ~3 weeks: mail 5, paid privacy lawyer
 - [ ] Supabase dashboard → Organization → Legal documents → accept the DPA; note the date in docs/legal.md
 - [ ] Merge PR #8; run migration 0004 on the live project (docs/setup.md step 3)
 - [ ] Decide the performance dates (everything below is dated from them)
@@ -104,6 +106,19 @@ donor ──► sponsor's donation page (schamborski.com/support links there) �
   the donor wall in the app; otherwise it stays on the website.
 - Once Nickii lives in Germany, she can add direct donations in her own name (Ko-fi/PayPal) for
   EU donors; the sponsor stays for US donors. Income then is taxable German artistic income.
+
+## Professionals (paid if needed; outside the USD 1,500 tech budget)
+
+| Who | For what | Expected cost | When |
+| --- | --- | --- | --- |
+| Immigration attorney (AILA search or SAIC referral) | Confirm the sponsor model is fine with her visa; what else is allowed | USD 150–400 flat consultation (estimate) | Phase 0, before the sponsor application |
+| Lawyers for the Creative Arts | Review privacy policy, rules, consent screen (BIPA, GDPR, liability, licence) | USD 25 application; free if eligible, else referral | Phase 0 |
+| Paid privacy lawyer (fallback) | Same review | USD 300–1,000 for 1–2 hours (estimate) | Only if LCA cannot |
+| Fiscal sponsor's staff | Charitable compliance, donor receipts, fund releases | included in the 8 % / annual fee | Ongoing |
+| German lawyer or Künstlerberatung (later) | Impressum, GDPR when she is the controller in Germany, direct donations | EUR 100–300 (estimate) | When she moves |
+| Tax: none now | No personal income in the sponsor model | – | Later in Germany |
+
+Claude prepares the documents and questions for each; Nickii books and pays.
 
 ## What is still open for Nickii
 
