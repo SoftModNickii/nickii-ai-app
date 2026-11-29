@@ -23,10 +23,10 @@ Budget cap: USD 1,500 over 5 years (docs/costs.md).
 ## Phase 0 — Now (Dec 2026)
 
 Nickii
-- [ ] Send mail 1 (SAIC International Affairs) — docs/emails.md
-- [ ] Send mail 2 (fiscal sponsor application / first contact) — docs/emails.md
+- [ ] Send mail 1 (SAIC International Affairs, intaff@saic.edu) — draft is in the SAIC Gmail drafts (28 Nov)
+- [ ] Fiscal sponsor application (needs her own account; text in docs/emails.md mail 2)
 - [ ] LCA online application (mail 3 text) — docs/emails.md
-- [ ] Mail 4: immigration attorney, paid consultation — the one professional opinion that matters most
+- [ ] Mail 4: immigration attorney, paid consultation — draft without recipient is in the SAIC Gmail drafts; pick the attorney from International Affairs' referral list (asked for in mail 1) or ailalawyer.com
 - [ ] If LCA cannot take it within ~3 weeks: mail 5, paid privacy lawyer
 - [ ] Supabase dashboard → Organization → Legal documents → accept the DPA; note the date in docs/legal.md
 - [ ] Merge PR #8; run migration 0004 on the live project (docs/setup.md step 3)
