@@ -1,7 +1,7 @@
 // Screens shown before the chat opens: install guide, open-in-browser, agreement, activate, blocked.
 
 import { h, type Platform } from '@nickii/shared';
-import { AGREEMENT } from './agreement';
+import { AGREEMENT, type Consent } from './agreement';
 import { GATE, IOS_STEPS, LABELS, type Lang, type Text } from './copy';
 import { ghostHeadSvg } from './ghost_head';
 
@@ -73,14 +73,40 @@ function iosInstallSteps(lang: Lang): HTMLElement {
     h('div', { class: 'row' }, back, next));
 }
 
-export function agreementScreen(lang: Lang, onAgree: () => Promise<void>): HTMLElement {
+// Two required boxes (take part + 18 or older), one optional (quotes in the public archive).
+// The button only works once both required boxes are ticked. Nothing is sent before that.
+export function agreementScreen(lang: Lang, onAgree: (consent: Consent) => Promise<void>): HTMLElement {
   const a = AGREEMENT[lang];
-  const button = h('button', { class: 'btn', type: 'button' }, LABELS.agree);
-  button.onclick = async () => {
-    button.disabled = true;
-    try { await onAgree(); } finally { button.disabled = false; }
+  const legal = (file: string) => new URL(`legal/${file}`, new URL(import.meta.env.BASE_URL, location.href)).href;
+  const box = (name: string, label: string) => {
+    const input = h('input', { type: 'checkbox', attrs: { name } });
+    return { input, el: h('label', { class: 'check' }, input, h('span', {}, label)) };
   };
-  return frame(h('h1', {}, a.title), h('div', { class: 'agreement' }, ...a.paragraphs.map((p) => h('p', {}, p))), button);
+  const agree = box('agree', a.agreeLabel);
+  const age = box('age', a.ageLabel);
+  const archive = box('archive', a.archiveLabel);
+  const button = h('button', { class: 'btn', type: 'button', disabled: true }, LABELS.agree);
+  const update = () => { button.disabled = !(agree.input.checked && age.input.checked); };
+  agree.input.onchange = update;
+  age.input.onchange = update;
+  button.onclick = async () => {
+    if (!(agree.input.checked && age.input.checked)) return;
+    button.disabled = true;
+    try {
+      await onAgree({ ageConfirmed: true, archiveQuotesOk: archive.input.checked });
+    } finally { update(); }
+  };
+  return frame(
+    h('h1', {}, a.title),
+    h('div', { class: 'agreement' },
+      ...a.paragraphs.map((p) => h('p', {}, p)),
+      h('p', { class: 'links' },
+        h('a', { href: legal('privacy.html'), target: '_blank', rel: 'noopener' }, a.privacyLink),
+        ' · ',
+        h('a', { href: legal('terms.html'), target: '_blank', rel: 'noopener' }, a.termsLink)),
+      agree.el, age.el, archive.el),
+    button,
+  );
 }
 
 export function activateScreen(lang: Lang, onActivate: () => Promise<boolean>): HTMLElement {

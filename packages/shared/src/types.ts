@@ -11,6 +11,11 @@ export interface Participant {
   agreement_version: string | null;
   platform: string | null;
   created_at: string;
+  // migration 0004
+  age_confirmed_at?: string | null;
+  archive_quotes_ok?: boolean;
+  blocked_at?: string | null;
+  blocked_reason?: string | null;
 }
 
 export interface Message {
@@ -21,6 +26,7 @@ export interface Message {
   input_method: 'typed' | 'dictated' | 'unknown' | null;
   t_ms: number;          // server clock, UTC ms
   created_at: string;
+  flagged?: boolean;     // migration 0004: contains a term from blocked_terms (operator sees it)
 }
 
 export type LineStatus = 'invited' | 'waiting' | 'live' | 'done' | 'left';

@@ -5,7 +5,7 @@ import {
   clear, decodeFace, faceDots, gateStep, LiveReceiver, type MaskChannel, readGateInput, ServerClock, type GateStep, type LinePosition, type LineStatus, type Message,
   type Mode, type OperatorStatus, type Platform, type StreamOptions,
 } from '@nickii/shared';
-import { AGREEMENT_VERSION } from './agreement';
+import { AGREEMENT_VERSION, type Consent } from './agreement';
 import type { Backend, Unsubscribe } from './backend';
 import { GATE, type Lang } from './copy';
 import { EventLog } from './event_log';
@@ -125,7 +125,7 @@ export class ParticipantApp {
     switch (step) {
       case 'open_in_browser': root.append(openInBrowserScreen(lang)); break;
       case 'install': root.append(installScreen(platform, lang)); break;
-      case 'agreement': root.append(agreementScreen(lang, () => this.agree())); break;
+      case 'agreement': root.append(agreementScreen(lang, (c) => this.agree(c))); break;
       case 'activate': root.append(activateScreen(lang, () => this.activate())); break;
       case 'push_denied': root.append(messageScreen(GATE.pushDeniedTitle, GATE.pushDeniedBody, lang)); break;
       case 'push_unsupported': root.append(messageScreen(GATE.pushUnsupportedTitle, GATE.pushUnsupportedBody, lang)); break;
@@ -134,10 +134,10 @@ export class ParticipantApp {
     }
   }
 
-  private async agree() {
-    await this.o.backend!.acceptAgreement(AGREEMENT_VERSION, this.o.platform.device());
+  private async agree(consent: Consent) {
+    await this.o.backend!.acceptAgreement(AGREEMENT_VERSION, this.o.platform.device(), consent);
     this.agreed = true;
-    this.events.log('agreement_accepted', { version: AGREEMENT_VERSION });
+    this.events.log('agreement_accepted', { version: AGREEMENT_VERSION, archive_quotes_ok: consent.archiveQuotesOk });
     await this.check();
   }
 

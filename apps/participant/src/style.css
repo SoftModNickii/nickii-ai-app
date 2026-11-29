@@ -19,6 +19,9 @@
 .gate .row { display: flex; gap: 10px; }
 .agreement { text-align: left; font-size: 14px; display: grid; gap: 10px; color: var(--ink-soft);
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 18px; }
+.agreement .links a { color: var(--accent-deep, var(--accent)); text-decoration: underline; }
+.agreement .check { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; color: var(--ink); cursor: pointer; }
+.agreement .check input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
 .steps { display: flex; gap: 6px; }
 .steps span { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
 .steps span.on { background: var(--accent); }

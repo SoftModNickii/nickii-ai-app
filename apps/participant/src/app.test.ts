@@ -47,6 +47,7 @@ let root: HTMLElement;
 const settle = async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); };
 const text = () => root.textContent ?? '';
 const button = (label: RegExp) => [...root.querySelectorAll('button')].find((b) => label.test(b.textContent ?? ''))!;
+const checkbox = (name: string) => root.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
 const word = () => root.querySelector('[data-testid="status-word"]')?.textContent;
 
 async function launch(device: Partial<FakeDevice>, demo: DemoHandle | null = demoBackend({ agreed: true })) {
@@ -103,10 +104,19 @@ describe('install gate', () => {
     expect(text()).toContain('recorded for an artistic dataset');
     expect(demo.state.events).toHaveLength(0); // nothing recorded before consent
 
+    // The button does nothing until both required boxes are ticked.
+    button(/I agree/).click();
+    await settle();
+    expect(app.step).toBe('agreement');
+    expect(demo.state.agreed).toBe(false);
+    checkbox('agree').click();
+    checkbox('age').click();
+    checkbox('archive').click();
     button(/I agree/).click();
     await settle();
     expect(app.step).toBe('activate');
     expect(demo.state.agreed).toBe(true);
+    expect(demo.state.archiveQuotesOk).toBe(true);
 
     button(/Activate/).click();
     await settle();

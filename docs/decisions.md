@@ -38,8 +38,19 @@ What was decided while building the foundation, and why. Things marked **Nickii 
     head (`packages/shared/src/face_mask.ts`). Face-mesh edges are copied from MediaPipe into
     `face_mesh_edges.ts` (script in `scripts/`), so participants never download MediaPipe.
 21. **No paid service was added.** Everything runs on free tiers. The Supabase Pro plan in CLAUDE.md is Nickii's call.
+22. **Consent, deletion, reports, blocking and a word filter live in the database** (migration 0004,
+    28 Nov 2026): `record_consent()` refuses without the 18+ box and writes `consent_log`;
+    `delete_my_data()` removes the auth user (cascade) and writes `deletion_log`, which the dataset
+    export always applies; `block_participant()` makes `is_participant()` false; `reports`;
+    `blocked_terms` flag messages instead of refusing them (refusing would reveal the filter).
+    Legal background: docs/legal.md. The old `accept_agreement()` stays for already-installed apps.
+23. **Legal pages are static files inside the participant app** (`public/legal/`), so the privacy
+    and support URLs the App Store needs exist wherever the app is deployed.
+24. **Donations go through in-app purchase in the store app and through the website on the web, never
+    cross-linked** (docs/app_store.md §4). Apple's 3.1.1 and forum cases leave no other durable route.
+    Code is not written yet and stays off until docs/legal.md §3.5–3.6 are cleared.
 
-## App store path (later, if wanted)
+## App store path (decided 28 Nov 2026: yes, after the performance — plan in docs/app_store.md)
 The apps are web apps today. To ship in the App Store / Play Store, wrap the participant app with
 Capacitor (https://capacitorjs.com/docs), which runs the same built files inside a native shell.
 
@@ -64,7 +75,8 @@ Costs and risks (**Nickii decides** before any of this):
 - Review and TestFlight take days; plan weeks ahead of the performance.
 
 ## Open (Nickii decides)
-- Agreement text (`apps/participant/src/agreement.ts`, currently a draft with [brackets]); deletion date and contact.
+- Agreement text is now final-draft (`agreement.ts` v2026-11-28) pending the lawyer check in docs/legal.md §3.7.
+- Info screen in the participant app (code, archive toggle, delete, report) and the console's reports/block/terms UI (docs/legal.md §2).
 - Every participant-facing word (`apps/participant/src/copy.ts`), status words, invitation text (`apps/console/src/copy.ts`).
 - What participants see while she is away (loops: none exist yet in `assets/loops`).
 - Holding-line narrative and mask clips (Milestone 4).

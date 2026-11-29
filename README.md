@@ -11,6 +11,10 @@ App for Nickii Schamborski's 7-day durational performance "Nickii AI".
 - `docs/build_brief.md` — what to build, in order
 - `docs/dataset.md` — how the 7 days are recorded as a dataset
 - `docs/head_scan.md` — scan your head on iPhone/iPad and make it the 3D dots
+- `docs/legal.md` — consent, deletion, reports, blocking; what Nickii and a lawyer still check
+- `docs/app_store.md` — the App Store app after the performance: native features for review, donations
+- `docs/package.md` — how app, website, archive and social media link together
+- `docs/costs.md` — 5-year costs, two scenarios, services that can charge silently
 
 | Folder | What |
 | --- | --- |
@@ -19,6 +23,7 @@ App for Nickii Schamborski's 7-day durational performance "Nickii AI".
 | `apps/face-capture` | Webcam face tracking and recording (Mac, Chrome) |
 | `packages/shared` | Shared code; `platform.ts` holds everything device-specific |
 | `supabase/` | Database schema and the push function |
+| `apps/participant/public/legal/` | Privacy policy, rules, support (EN/DE), served at `/legal/` |
 | `dataset/` | Export tools |
 
 ## Run locally

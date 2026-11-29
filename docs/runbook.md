@@ -59,3 +59,21 @@ If the console shows FACE DOWN, open the Nickii Face icon again: it starts by it
 ## Clock
 Every device syncs to the server clock. The face page shows "Clock offset"; values of a few hundred ms
 are normal. If it says "not synced", reload the face page once the internet is back.
+
+## After the performance (privacy policy promises, legal/privacy.html §5)
+
+Within 30 days:
+```sql
+delete from public.push_subscriptions;
+delete from public.participant_presence;
+```
+Then `dataset/export_scripts/dump_tables.sh` (includes `deletion_log`) and `export_dataset.py`.
+Deletion requests by email: find the participant by pseudonym in the console, run
+`delete from auth.users where id = '<id>'` in the SQL editor, and insert the pseudonym into
+`public.deletion_log`. Re-run the export; the deleted rows are dropped everywhere.
+
+## Abuse during the performance
+
+Console: block the participant (`select public.block_participant('<id>', 'reason')`; UI pending).
+Blocked participants can read, not write. Open reports: `select * from public.reports where handled_at is null`.
+Answer reports within 24 hours (promised in legal/terms.html §5).

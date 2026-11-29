@@ -98,7 +98,9 @@ def build_tables(tables: Path, excluded: set[str]) -> dict[str, pd.DataFrame]:
     p = participants[~participants["pseudonym"].isin(excluded)]
     out: dict[str, pd.DataFrame] = {
         # platform (device type) is operational only and dropped (docs/dataset.md).
-        "participants": p[["pseudonym", "agreed_at", "agreement_version", "created_at"]].reset_index(drop=True),
+        # archive_quotes_ok (migration 0004) is kept: it decides whose quotes may appear in the public archive.
+        "participants": p[["pseudonym", "agreed_at", "agreement_version", "created_at"]
+                          + (["archive_quotes_ok"] if "archive_quotes_ok" in p.columns else [])].reset_index(drop=True),
     }
 
     m = read_table(tables, "messages")
@@ -332,6 +334,11 @@ def main(argv: list[str] | None = None) -> Path:
     excluded = set()
     if a.exclude:
         excluded = {line.strip() for line in a.exclude.read_text().splitlines() if line.strip()}
+    # Participants who deleted their data in the app (migration 0004, deletion_log) are always removed,
+    # so a re-export after a deletion never brings their rows back from an older dump.
+    deletion_log = a.tables / "deletion_log.csv"
+    if deletion_log.exists():
+        excluded |= set(pd.read_csv(deletion_log)["pseudonym"].astype(str))
     tables = build_tables(a.tables, excluded)
     face = read_face_chunks(a.face)
     root = write_outputs(a.out, tables, face, a.tables / "clock_sync.csv")

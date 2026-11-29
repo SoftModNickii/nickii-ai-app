@@ -9,7 +9,7 @@ Nickii AI is a Wizard-of-Oz artwork for a 7-day durational performance. About 20
 The 7 days are also recorded as a dataset (see docs/dataset.md): what was said, what Nickii did, and how her face and head moved and reacted, all on one clock.
 
 ## Three parts of the system
-1. **Participant app** (`apps/participant`) — home-screen web app (PWA), iPhone + Android, no App Store.
+1. **Participant app** (`apps/participant`) — home-screen web app (PWA), iPhone + Android, for the performance. Afterwards also wrapped with Capacitor for the App Store (docs/app_store.md); the web app stays as the fallback.
 2. **Operator console** (`apps/console`) — Nickii's control room, on her Mac and installed on her phone.
 3. **Face capture** (`apps/face-capture`) — runs on Nickii's Mac in the browser: webcam → MediaPipe Face Landmarker → 52 blendshapes + head pose. Drives the 3D mask and records her face data for the dataset.
 Backend: Supabase (`supabase/`). Dataset tools: `dataset/`.
@@ -49,9 +49,10 @@ Backend: Supabase (`supabase/`). Dataset tools: `dataset/`.
 - Back technical claims with real docs and link them. Say plainly when something is a guess, estimate or unverified.
 - Simple, robust solutions. For anything that can fail during the 7 days, write down how she notices and recovers (docs/runbook.md).
 - Method is described honestly in docs and in any app-store or service review notes; participant UI keeps the illusion.
-- Collect the minimum participant data. The agreement must say plainly that conversations are recorded for an artistic dataset, pseudonymised, and what is kept after the 7 days.
+- Collect the minimum participant data. The agreement must say plainly that conversations are recorded for an artistic dataset, pseudonymised, and what is kept after the 7 days. Legal setup and open items: docs/legal.md. Any change to `agreement.ts` or the pages in `apps/participant/public/legal/` bumps `AGREEMENT_VERSION`.
+- Money: donations only as described in docs/app_store.md §4 (in-app purchase in the store app, web donations on schamborski.com, never linked). Payment code stays switched off until the visa and tax questions in docs/legal.md are cleared.
 - Never add an AI that answers participants on its own unless Nickii explicitly decides that.
 - Secrets (Supabase service key, VAPID private key, LiveKit secret) never go in the repo: `.env` only, listed in `.gitignore`.
 
 ## Open decisions
-Performance dates · disclosure (when participants learn it was her) · holding-line narrative script · 3D mask route (Blender + browser preferred) · AI assist level for Nickii (summaries/drafts she approves) · whether her face video (not just numbers) is recorded.
+Performance dates · disclosure (when participants learn it was her; the legal pages already say a human answers, docs/legal.md §3.1) · holding-line narrative script · 3D mask route (Blender + browser preferred) · AI assist level for Nickii (summaries/drafts she approves) · whether her face video (not just numbers) is recorded · Apple account (pay USD 99/yr herself) · Android via Google Play or web only · where the Info screen (code, archive toggle, delete, report) sits in the design · donation amounts and donor perks.
