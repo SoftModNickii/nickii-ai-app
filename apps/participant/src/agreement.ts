@@ -26,10 +26,10 @@ export const AGREEMENT: Record<Lang, AgreementText> = {
   en: {
     title: 'Before you start',
     paragraphs: [
-      'Nickii AI is an artwork by Nickii Schamborski. It runs for 7 days.',
+      'Nickii AI is an artwork by Nickii Schamborski. The app stays on your phone; Nickii is live in sessions of up to 7 days, and the app tells you when.',
       'What you write here is recorded for an artistic dataset. It is stored under a random code, never with your name, email, phone number or address. We never ask for any of those.',
       'Only text is sent. If you dictate, your phone turns your voice into text; no audio is uploaded or stored.',
-      'After the 7 days the texts stay in the dataset under that code. Notification addresses and device details are deleted within 30 days.',
+      'The texts stay in the dataset under that code. Your notification address is kept only while the app is installed and is deleted after 12 months without a visit.',
       'You can delete everything you wrote at any time: in the app under Info, or by writing to ' + CONTACT_EMAIL + '.',
       'Nickii AI sends you notifications. Remove the app from your home screen to stop.',
     ],
@@ -42,10 +42,10 @@ export const AGREEMENT: Record<Lang, AgreementText> = {
   de: {
     title: 'Bevor du beginnst',
     paragraphs: [
-      'Nickii AI ist ein Kunstwerk von Nickii Schamborski. Es läuft 7 Tage.',
+      'Nickii AI ist ein Kunstwerk von Nickii Schamborski. Die App bleibt auf deinem Handy; Nickii ist in Sessions von bis zu 7 Tagen live, und die App sagt dir, wann.',
       'Was du hier schreibst, wird für einen künstlerischen Datensatz aufgezeichnet. Es wird unter einem zufälligen Code gespeichert, nie mit deinem Namen, deiner E-Mail, Telefonnummer oder Adresse. Danach fragen wir nie.',
       'Es wird nur Text gesendet. Wenn du diktierst, macht dein Handy aus deiner Stimme Text; es wird kein Ton hochgeladen oder gespeichert.',
-      'Nach den 7 Tagen bleiben die Texte unter diesem Code im Datensatz. Mitteilungsadressen und Gerätedaten werden innerhalb von 30 Tagen gelöscht.',
+      'Die Texte bleiben unter diesem Code im Datensatz. Deine Mitteilungsadresse wird nur behalten, solange die App installiert ist, und nach 12 Monaten ohne Besuch gelöscht.',
       'Du kannst alles, was du geschrieben hast, jederzeit löschen: in der App unter Info oder per E-Mail an ' + CONTACT_EMAIL + '.',
       'Nickii AI schickt dir Mitteilungen. Entferne die App vom Home-Bildschirm, um aufzuhören.',
     ],

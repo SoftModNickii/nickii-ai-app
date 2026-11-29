@@ -1,6 +1,6 @@
 # Nickii AI — the whole plan (performance → App Store → 5 years)
 
-Master document, 28 Nov 2026. Everything else in `docs/` is detail; this is the order of events,
+Master document, 28 Nov 2026. The app is permanent (2027–2032 at least); Nickii AI live sessions of up to 7 days happen periodically. Everything else in `docs/` is detail; this is the order of events,
 who does what, and the decisions already taken. Claude (the coding agent) does the building and the
 writing; Nickii does the things only she can do: sign up, pay, decide, send mails, perform.
 Budget cap: USD 1,500 over 5 years (docs/costs.md).
@@ -53,21 +53,23 @@ Nickii
 - [ ] Supabase Pro for the performance month (USD 25); TURN server by the hour (≈ EUR 6)
 - [ ] Invitations: QR codes with individual links (docs/package.md)
 
-## Phase 2 — The 7 days
+## Phase 2 — Each live session (up to 7 days; the first one is the premiere)
 
 - Nickii performs. Claude is on call for the runbook.
 - Reports answered within 24 h (promised in legal/terms.html). Block from the console.
 - Daily: dump tables (dataset/export_scripts/dump_tables.sh) as a backup.
 
-## Phase 3 — Right after (within 30 days)
+## Phase 3 — After each session (within 30 days)
 
 Nickii / Claude
-- [ ] Delete push subscriptions and presence (docs/runbook.md "After the performance")
+- [ ] Delete presence rows; push addresses stay for the next session (docs/runbook.md "After each live session")
 - [ ] Export the dataset; two copies (20 TB drive + Google Drive); third copy only if she wants Backblaze
-- [ ] Downgrade Supabase to Free; delete the TURN server
+- [ ] Downgrade Supabase to Free (keep-awake ping on) or keep Pro if a session is less than two months away; delete the TURN server
 - [ ] Archive page on schamborski.com with excerpts and quotes only from participants who ticked the box
 
-## Phase 4 — App Store app (≈ 2–3 months after the performance)
+## Phase 4 — App Store app (≈ 2–3 months after the premiere)
+
+The store app's resting state is the between-sessions state: holding line, archive, "next session" — which is also what App Review sees.
 
 Nickii
 - [ ] Apple Developer Program, individual, USD 99/year (sign up only when the build is ready; the year starts at purchase)
@@ -81,7 +83,9 @@ Claude
 - [ ] TestFlight with 10–20 participants, then submission; 2–6 weeks for review rounds
 - [ ] Website: Smart App Banner, Universal Links file, "Get the app" on the work page (docs/package.md)
 
-## Phase 5 — Years 2028–2032
+## Phase 5 — Years 2028–2032: the app runs; sessions recur
+
+Each session repeats Phases 1 (rehearsal), 2 and 3. Between sessions the app must never look dead: the head speaks, the archive grows, the "next session" date is set in the console. Participants consent once; a new `AGREEMENT_VERSION` asks again only when the texts change.
 
 Every February/March (15–30 h): Xcode/SDK update, Capacitor and dependency updates, rebuild, test on a
 real iPhone, submit one update, renew Apple membership, check that the free Supabase project is awake

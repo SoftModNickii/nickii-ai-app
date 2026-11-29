@@ -75,7 +75,7 @@ What is done instead:
   — a gift "connected to receiving digital content" falls under 3.1.1, so assume no until checked.
 - Later in Germany: direct donations in Nickii's own name for EU donors; same rule, never inside the app.
 
-## 5. Build plan (after the performance)
+## 5. Build plan (after the premiere session)
 
 1. `packages/shared/src/platform.ts`: `nativePlatform` (install state, push, storage, badge) as
    described in decisions.md §"App store path".

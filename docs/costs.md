@@ -1,7 +1,7 @@
 # Costs over 5 years (2027–2032), budget cap USD 1,500
 
 From a research pass on 28 Nov 2026 (prices as of Oct/Nov 2026; they change — Hetzner raised prices
-twice in 2026). Adapted to this repository: LIVE is one-to-one WebRTC from the Mac to one phone, not a
+twice in 2026). The app is permanent; live sessions of up to 7 days recur. LIVE is one-to-one WebRTC from the Mac to one phone, not a
 stream to 200 viewers, so no media server is needed. Rule from CLAUDE.md: no pay-per-use service that
 can charge a card silently; ask Nickii before any paid service.
 
@@ -12,7 +12,7 @@ can charge a card silently; ask Nickii before any paid service.
 | Apple Developer Program | USD 99 / year | Required for the App Store; app disappears when the membership lapses. Fee waiver only for organizations, not individuals |
 | Google Play developer account | USD 25 once | New personal accounts: closed test with 12 testers for 14 days before production |
 | Supabase Free | 0 | Project pauses after 7 days without activity (restore by hand); fine between performances if a weekly ping keeps it awake (GitHub Actions cron hitting `server_time_ms()`) — **unverified that a ping counts as activity; check Supabase's current rule** |
-| Supabase Pro | USD 25 / month | Only for the performance month(s): no pausing, daily backups, higher limits |
+| Supabase Pro | USD 25 / month | Only in session months: no pausing, daily backups, higher limits. Budget assumes ~1 session/year → 1 Pro month/year ≈ USD 125 over 5 years |
 | Hosting of static files | 0 | GitHub Pages / Netlify free tier (Netlify: 100 GB bandwidth/month on free; the app is small) |
 | Web Push, APNs | 0 | Direct, no service in between |
 | TURN relay for LIVE (needed for ~1 in 10 mobile networks) | ~EUR 6 for the performance weeks | Coturn on a small Hetzner Cloud server by the hour (CX23 ≈ EUR 5.49/month net); delete it afterwards. Alternative: Cloudflare TURN free tier (1,000 GB/month) — usage-based beyond that, so prefer the fixed-price server |
@@ -24,10 +24,10 @@ can charge a card silently; ask Nickii before any paid service.
 | Item | 5 years |
 | --- | --- |
 | Apple 5 × 99 | 495 |
-| Supabase Pro, 1 month around the performance | 25 |
+| Supabase Pro, 1 month per session, ~5 sessions | 125 |
 | TURN server by the hour, 2 weeks | ~10 |
 | Buffer (price rises, test devices) | 120 |
-| **Total** | **≈ 650** |
+| **Total** | **≈ 750** |
 
 Weak point: between performances the backend sits on a free tier that can pause; the app's offline
 holding line still works, chat does not until the project is resumed.
@@ -38,11 +38,11 @@ holding line still works, chat does not until the project is resumed.
 | --- | --- |
 | Apple 5 × 99 | 495 |
 | Google Play | 25 |
-| Supabase Pro, 3 months (rehearsal, performance, one later live session) | 75 |
+| Supabase Pro, 2 months per session, ~5 sessions | 250 |
 | Small Hetzner server kept all year for TURN + a status page (≈ EUR 7/month gross) | ~500 |
 | Backblaze B2 third copy of the dataset | ~170 |
 | Buffer | 85 |
-| **Total** | **≈ 1,350** |
+| **Total** | **≈ 1,525** — over the cap; drop Backblaze (archive on the 20 TB drive + Google Drive) → ≈ 1,355 |
 
 A sixth Apple year (store presence through the end of 2032) adds USD 99 to either scenario.
 

@@ -4,9 +4,9 @@
 Nickii Schamborski is the artist and design head. Claude is the developer: build, explain trade-offs, ask when a decision is hers. Design decisions are hers.
 
 ## The piece
-Nickii AI is a Wizard-of-Oz artwork for a 7-day durational performance. About 200 participants install an app that looks and behaves like an AI. No AI answers them: it is Nickii, live, around the clock. The illusion is the artwork. Earlier version: Ars Electronica Campus Exhibition, Linz, Sept 2026.
+Nickii AI is a Wizard-of-Oz artwork that lives for years (at least 2027–2032): an app that looks and behaves like an AI. Periodically Nickii is live in sessions of up to 7 days, around the clock; no AI answers anyone: it is her. Between sessions the app stays installed and alive (holding line, archive, "next session" state) and brings people back by push when a session starts. The illusion is the artwork. Earlier version: Ars Electronica Campus Exhibition, Linz, Sept 2026.
 
-The 7 days are also recorded as a dataset (see docs/dataset.md): what was said, what Nickii did, and how her face and head moved and reacted, all on one clock.
+Each live session is also recorded as a dataset (see docs/dataset.md): what was said, what Nickii did, and how her face and head moved and reacted, all on one clock.
 
 ## Three parts of the system
 1. **Participant app** (`apps/participant`) — home-screen web app (PWA), iPhone + Android, for the performance. Afterwards also wrapped with Capacitor for the App Store (docs/app_store.md); the web app stays as the fallback.
@@ -47,7 +47,7 @@ Backend: Supabase (`supabase/`). Dataset tools: `dataset/`.
 - Plain, direct language. No poetic or literary framing about the work; art writing is her job.
 - Plain descriptive file names (`holding_line.ts`, not `queueOrchestrator.ts`).
 - Back technical claims with real docs and link them. Say plainly when something is a guess, estimate or unverified.
-- Simple, robust solutions. For anything that can fail during the 7 days, write down how she notices and recovers (docs/runbook.md).
+- Simple, robust solutions. For anything that can fail during a live session, write down how she notices and recovers (docs/runbook.md).
 - Method is described honestly in docs and in any app-store or service review notes; participant UI keeps the illusion.
 - Collect the minimum participant data. The agreement must say plainly that conversations are recorded for an artistic dataset, pseudonymised, and what is kept after the 7 days. Legal setup and open items: docs/legal.md. Any change to `agreement.ts` or the pages in `apps/participant/public/legal/` bumps `AGREEMENT_VERSION`.
 - Money: no payments and no payment links in the app, ever. Donations go to a fiscal sponsor's page linked from schamborski.com; the sponsored fund pays project costs; Nickii receives no income (student visa). Nothing is booked in anyone else's name. docs/plan.md "Money", docs/app_store.md §4.
