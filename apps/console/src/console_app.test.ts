@@ -1,4 +1,4 @@
-import type { ConsoleStats, InboxRow, LineEntry, Message, OperatorStatus, SignalMessage } from '@nickii/shared';
+import type { ConsoleStats, InboxRow, LineEntry, Message, OperatorStatus, Report, SignalMessage } from '@nickii/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConsoleApp } from './console_app';
 import type { ConsoleBackend, OperatorEventInput } from './console_backend';
@@ -19,11 +19,15 @@ function fakeBackend() {
     online: new Set<string>(),
     signals: [] as SignalMessage[],
     uploads: [] as Array<{ version: string; bytes: number }>,
+    blocked: new Map<string, string>(),
+    reports: [] as Report[],
+    terms: [] as string[],
   };
   let n = 0;
   const msgCbs: Array<(m: Message) => void> = [];
   const add = (participant_id: string, sender: Message['sender'], body: string, t_ms: number) => {
-    const m: Message = { id: `m${++n}`, participant_id, sender, body, input_method: null, t_ms, created_at: '' };
+    const flagged = sender === 'participant' && state.terms.some((t) => body.toLowerCase().includes(t.toLowerCase()));
+    const m: Message = { id: `m${++n}`, participant_id, sender, body, input_method: null, t_ms, created_at: '', flagged };
     state.messages.push(m);
     msgCbs.forEach((cb) => cb(m));
     return m;
@@ -37,6 +41,8 @@ function fakeBackend() {
     return {
       participant_id: p.id, pseudonym: p.pseudonym, last_in_t_ms: ins.at(-1)?.t_ms ?? null, last_in_body: ins.at(-1)?.body ?? null,
       last_out_t_ms: lastOut, waiting_since_t_ms: waiting[0]?.t_ms ?? null,
+      blocked_at: state.blocked.has(p.id) ? '2026-01-01T00:00:00Z' : null,
+      has_flagged: waiting.some((m) => m.flagged),
     };
   });
   const backend: ConsoleBackend = {
@@ -78,6 +84,16 @@ function fakeBackend() {
     logEvent: async (e) => { state.events.push(e); },
     lastHeartbeat: async () => state.heartbeat,
     onHeartbeat: () => () => {},
+    listInvites: async () => [],
+    createInvites: async (n, uses, note) => Array.from({ length: n }, (_, i) => ({ code: `CODE${i}XYZ`, uses_left: uses, note, created_at: '' })),
+    deleteInvite: async () => {},
+    block: async (id, reason) => { state.blocked.set(id, reason); },
+    unblock: async (id) => { state.blocked.delete(id); },
+    loadReports: async () => state.reports.filter((r) => !r.handled_at),
+    handleReport: async (id, note) => { Object.assign(state.reports.find((r) => r.id === id)!, { handled_at: 'now', handled_note: note }); },
+    loadBlockedTerms: async () => [...state.terms],
+    addBlockedTerm: async (t) => { state.terms.push(t); },
+    removeBlockedTerm: async (t) => { state.terms = state.terms.filter((x) => x !== t); },
   };
   return { backend, state, participantWrites: (id: string, body: string, t: number) => add(id, 'participant', body, t) };
 }
@@ -326,6 +342,51 @@ describe('controls', () => {
     root.querySelector<HTMLButtonElement>('.switch')!.click(); await settle();
     expect(app.pendingEvents).toBe(0);
     expect(names(fake.state)).toEqual(['state_live', 'state_away']);
+    app.stop();
+  });
+});
+
+describe('safety', () => {
+  it('filter terms mark messages; reports are listed and handled; block and unblock', async () => {
+    const fake = fakeBackend();
+    fake.state.terms = ['badword'];
+    fake.state.reports = [{ id: 'r1', participant_id: 'a', message_id: null, reason: 'something felt wrong', created_at: '', handled_at: null, handled_note: null }];
+    const app = await start(fake);
+    fake.participantWrites('a', 'this has BADWORD', 1000);
+    fake.participantWrites('b', 'hello', 1001);
+    await settle();
+
+    // Inbox marks the flagged thread; the report shows with the pseudonym.
+    const rows = [...root.querySelectorAll('.inbox li')].map((li) => li.textContent);
+    expect(rows.find((t) => t!.includes('p_aaaa'))).toContain('⚑');
+    expect(rows.find((t) => t!.includes('p_bbbb'))).not.toContain('⚑');
+    expect(root.querySelector('.reports')!.textContent).toContain('something felt wrong');
+    expect(root.querySelector('.reports')!.textContent).toContain('p_aaaa');
+
+    // Open the thread: the flagged bubble is marked; Block asks for a reason.
+    (root.querySelector('.inbox li') as HTMLElement).click();
+    await settle();
+    expect(root.querySelector('.msg.flagged')!.textContent).toContain('BADWORD');
+    vi.spyOn(window, 'prompt').mockReturnValue('abusive');
+    btn('Block').click();
+    await settle();
+    expect(fake.state.blocked.get('a')).toBe('abusive');
+    expect(root.querySelector('.thread-head')!.textContent).toContain('blocked');
+    expect(fake.state.events.map((e) => e.name)).toContain('block');
+    btn('Unblock').click();
+    await settle();
+    expect(fake.state.blocked.has('a')).toBe(false);
+
+    // Handle the report; add and remove a term.
+    btn('Handled').click();
+    await settle();
+    expect(fake.state.reports[0]!.handled_at).toBeTruthy();
+    expect(root.querySelector('.reports')!.textContent).toContain('No open reports');
+    const input = root.querySelector<HTMLInputElement>('input[aria-label="Filter term"]')!;
+    input.value = 'other';
+    btn('Add term').click();
+    await settle();
+    expect(fake.state.terms).toEqual(['badword', 'other']);
     app.stop();
   });
 });

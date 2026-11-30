@@ -6,7 +6,7 @@ set -euo pipefail
 OUT="${1:-dataset/raw/tables}"
 : "${DATABASE_URL:?Set DATABASE_URL (see comment at the top of this file)}"
 mkdir -p "$OUT"
-for table in participants messages operator_events participant_events clock_sync line_entries; do
+for table in participants messages operator_events participant_events clock_sync line_entries deletion_log; do
   echo "dumping $table"
   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "\\copy (select * from public.$table) to '$OUT/$table.csv' with csv header"
 done

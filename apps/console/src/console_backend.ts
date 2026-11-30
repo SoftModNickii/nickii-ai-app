@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   measureServerOffset, supabaseLiveSignal, type ConsoleStats, type LiveSignal, type InboxRow, type LineEntry, type Message, type OperatorEventName,
-  type OperatorStatus,
+  type OperatorStatus, type Report, type Invite,
 } from '@nickii/shared';
 import type { HeartbeatData } from './face_health';
 
@@ -37,7 +37,11 @@ export interface ConsoleBackend {
   push(to: string[] | 'all', kind: 'reply' | 'broadcast' | 'line_invite', body: string): Promise<{ sent: number; removed: number; failed: number }>;
 
   loadStatus(): Promise<OperatorStatus>;
-  setStatus(s: Partial<Pick<OperatorStatus, 'state' | 'status_word' | 'head_version'>>): Promise<void>;
+  setStatus(s: Partial<Pick<OperatorStatus, 'state' | 'status_word' | 'head_version' | 'access_mode'>>): Promise<void>;
+  // Invitations (migration 0006): used when access_mode is 'invite'.
+  listInvites(): Promise<Invite[]>;
+  createInvites(count: number, usesEach: number, note: string): Promise<Invite[]>;
+  deleteInvite(code: string): Promise<void>;
   /** Uploads a head scan file to the public bucket (public_assets/head/<version>.bin). */
   uploadHead(version: string, data: ArrayBuffer): Promise<void>;
 
@@ -48,6 +52,15 @@ export interface ConsoleBackend {
 
   /** Signalling channel for the live video to one participant's phone. */
   liveSignal(participantId: string): LiveSignal;
+
+  // Safety (migration 0004): block, reports, word filter.
+  block(participantId: string, reason: string): Promise<void>;
+  unblock(participantId: string): Promise<void>;
+  loadReports(): Promise<Report[]>;
+  handleReport(id: string, note: string): Promise<void>;
+  loadBlockedTerms(): Promise<string[]>;
+  addBlockedTerm(term: string): Promise<void>;
+  removeBlockedTerm(term: string): Promise<void>;
 
   logEvent(e: OperatorEventInput): Promise<void>;
   lastHeartbeat(): Promise<{ t_ms: number; data: HeartbeatData } | null>;
@@ -171,6 +184,40 @@ export function supabaseConsoleBackend(client: SupabaseClient): ConsoleBackend {
       return supabaseLiveSignal(client, participantId);
     },
 
+    async listInvites() {
+      return check(await client.from('invites').select('*').order('created_at', { ascending: false })) as Invite[];
+    },
+    async createInvites(count, usesEach, note) {
+      const rows = Array.from({ length: count }, () => ({ code: inviteCode(), uses_left: usesEach, note }));
+      return check(await client.from('invites').insert(rows).select('*')) as Invite[];
+    },
+    async deleteInvite(code) {
+      check(await client.from('invites').delete().eq('code', code));
+    },
+
+    async block(participantId, reason) {
+      check(await client.rpc('block_participant', { p_participant: participantId, p_reason: reason }));
+    },
+    async unblock(participantId) {
+      check(await client.rpc('unblock_participant', { p_participant: participantId }));
+    },
+    async loadReports() {
+      return check(await client.from('reports').select('*').is('handled_at', null).order('created_at')) as Report[];
+    },
+    async handleReport(id, note) {
+      check(await client.from('reports').update({ handled_at: new Date().toISOString(), handled_note: note }).eq('id', id));
+    },
+    async loadBlockedTerms() {
+      const rows = check(await client.from('blocked_terms').select('term').order('term')) as Array<{ term: string }>;
+      return rows.map((r) => r.term);
+    },
+    async addBlockedTerm(term) {
+      check(await client.from('blocked_terms').insert({ term }));
+    },
+    async removeBlockedTerm(term) {
+      check(await client.from('blocked_terms').delete().eq('term', term));
+    },
+
     async logEvent(e) {
       check(await client.from('operator_events').insert({ ...e, data: e.data ?? {} }));
     },
@@ -190,4 +237,12 @@ export function supabaseConsoleBackend(client: SupabaseClient): ConsoleBackend {
       return () => { void client.removeChannel(ch); };
     },
   };
+}
+
+/** 8 characters from an alphabet without look-alikes (no 0/O, 1/I/L), from the browser's random source. */
+export function inviteCode(): string {
+  const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
 }

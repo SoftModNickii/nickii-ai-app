@@ -5,7 +5,8 @@ import {
   clear, decodeFace, faceDots, gateStep, LiveReceiver, type MaskChannel, readGateInput, ServerClock, type GateStep, type LinePosition, type LineStatus, type Message,
   type Mode, type OperatorStatus, type Platform, type StreamOptions,
 } from '@nickii/shared';
-import { AGREEMENT_VERSION } from './agreement';
+import { AGREEMENT_VERSION, type Consent } from './agreement';
+import { infoScreen } from './info_screen';
 import type { Backend, Unsubscribe } from './backend';
 import { GATE, type Lang } from './copy';
 import { EventLog } from './event_log';
@@ -125,7 +126,7 @@ export class ParticipantApp {
     switch (step) {
       case 'open_in_browser': root.append(openInBrowserScreen(lang)); break;
       case 'install': root.append(installScreen(platform, lang)); break;
-      case 'agreement': root.append(agreementScreen(lang, () => this.agree())); break;
+      case 'agreement': root.append(agreementScreen(lang, (c) => this.agree(c))); break;
       case 'activate': root.append(activateScreen(lang, () => this.activate())); break;
       case 'push_denied': root.append(messageScreen(GATE.pushDeniedTitle, GATE.pushDeniedBody, lang)); break;
       case 'push_unsupported': root.append(messageScreen(GATE.pushUnsupportedTitle, GATE.pushUnsupportedBody, lang)); break;
@@ -134,10 +135,10 @@ export class ParticipantApp {
     }
   }
 
-  private async agree() {
-    await this.o.backend!.acceptAgreement(AGREEMENT_VERSION, this.o.platform.device());
+  private async agree(consent: Consent) {
+    await this.o.backend!.acceptAgreement(AGREEMENT_VERSION, this.o.platform.device(), consent);
     this.agreed = true;
-    this.events.log('agreement_accepted', { version: AGREEMENT_VERSION });
+    this.events.log('agreement_accepted', { version: AGREEMENT_VERSION, archive_quotes_ok: consent.archiveQuotesOk });
     await this.check();
   }
 
@@ -158,6 +159,27 @@ export class ParticipantApp {
     return true;
   }
 
+  // ------------------------------------------------------------------ info
+
+  private info: HTMLElement | null = null;
+
+  private openInfo() {
+    if (this.info) return;
+    const backend = this.o.backend!;
+    this.info = infoScreen(this.o.lang, {
+      loadInfo: () => backend.myInfo(),
+      setArchiveQuotes: (ok) => backend.setArchiveQuotes(ok),
+      report: (reason) => backend.report(reason),
+      deleteMyData: async () => {
+        await backend.deleteMyData();
+        // Start over: the account is gone, so the next launch shows the agreement again.
+        try { location.reload(); } catch { /* jsdom */ }
+      },
+      onClose: () => { this.info?.remove(); this.info = null; },
+    });
+    this.o.root.append(this.info);
+  }
+
   // ------------------------------------------------------------------ main UI
 
   private async startMain() {
@@ -167,6 +189,7 @@ export class ParticipantApp {
       onComposeStart: () => this.events.log('compose_start', { mode: this.mode }),
       onSend: (text, method) => this.send(text, method),
       onLeaveLine: () => void this.leaveLine(),
+      onInfoTap: () => this.openInfo(),
     }, this.o.streamOptions, this.o.headStyle);
     clear(this.o.root);
     this.o.root.append(this.main.el);

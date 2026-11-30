@@ -11,6 +11,11 @@ export interface Participant {
   agreement_version: string | null;
   platform: string | null;
   created_at: string;
+  // migration 0004
+  age_confirmed_at?: string | null;
+  archive_quotes_ok?: boolean;
+  blocked_at?: string | null;
+  blocked_reason?: string | null;
 }
 
 export interface Message {
@@ -21,6 +26,7 @@ export interface Message {
   input_method: 'typed' | 'dictated' | 'unknown' | null;
   t_ms: number;          // server clock, UTC ms
   created_at: string;
+  flagged?: boolean;     // migration 0004: contains a term from blocked_terms (operator sees it)
 }
 
 export type LineStatus = 'invited' | 'waiting' | 'live' | 'done' | 'left';
@@ -49,6 +55,15 @@ export interface OperatorStatus {
   updated_t_ms: number;
   /** Published head scan (Storage public_assets/head/<version>.bin); null/absent = placeholder head. */
   head_version?: string | null;
+  /** migration 0006: 'open' = anyone with the link may join; 'invite' = a code is needed. */
+  access_mode?: 'open' | 'invite';
+}
+
+export interface Invite {
+  code: string;
+  uses_left: number;
+  note: string | null;
+  created_at: string;
 }
 
 export interface PushSubscriptionRow {
@@ -70,6 +85,18 @@ export interface InboxRow {
   last_in_body: string | null;
   last_out_t_ms: number | null;
   waiting_since_t_ms: number | null;   // null = Nickii answered last
+  blocked_at?: string | null;          // migration 0005
+  has_flagged?: boolean;               // migration 0005: a flagged message is waiting
+}
+
+export interface Report {
+  id: string;
+  participant_id: string;
+  message_id: string | null;
+  reason: string;
+  created_at: string;
+  handled_at: string | null;
+  handled_note: string | null;
 }
 
 export interface ClockSyncRow {
@@ -84,7 +111,7 @@ export const OPERATOR_EVENTS = [
   'state_live', 'state_away', 'thread_opened', 'thread_closed',
   'compose_start', 'compose_pause', 'compose_delete', 'compose_send',
   'push_sent', 'push_broadcast', 'line_invite', 'transmission_start', 'transmission_end',
-  'loop_started', 'mask_clip', 'face_capture_heartbeat',
+  'loop_started', 'mask_clip', 'face_capture_heartbeat', 'block', 'unblock',
 ] as const;
 export type OperatorEventName = (typeof OPERATOR_EVENTS)[number];
 

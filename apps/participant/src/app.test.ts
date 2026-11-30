@@ -47,6 +47,7 @@ let root: HTMLElement;
 const settle = async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); };
 const text = () => root.textContent ?? '';
 const button = (label: RegExp) => [...root.querySelectorAll('button')].find((b) => label.test(b.textContent ?? ''))!;
+const checkbox = (name: string) => root.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
 const word = () => root.querySelector('[data-testid="status-word"]')?.textContent;
 
 async function launch(device: Partial<FakeDevice>, demo: DemoHandle | null = demoBackend({ agreed: true })) {
@@ -103,10 +104,19 @@ describe('install gate', () => {
     expect(text()).toContain('recorded for an artistic dataset');
     expect(demo.state.events).toHaveLength(0); // nothing recorded before consent
 
+    // The button does nothing until both required boxes are ticked.
+    button(/I agree/).click();
+    await settle();
+    expect(app.step).toBe('agreement');
+    expect(demo.state.agreed).toBe(false);
+    checkbox('agree').click();
+    checkbox('age').click();
+    checkbox('archive').click();
     button(/I agree/).click();
     await settle();
     expect(app.step).toBe('activate');
     expect(demo.state.agreed).toBe(true);
+    expect(demo.state.archiveQuotesOk).toBe(true);
 
     button(/Activate/).click();
     await settle();
@@ -299,5 +309,61 @@ describe('holding line and direct transmission', () => {
     expect(app.mode).toBe('chat');
     expect(demo.state.line).toBeNull();
     expect(demo.state.events.map((e) => e.name)).toContain('line_left');
+  });
+});
+
+describe('info', () => {
+  it('shows the code and archive choice; report and delete go to the backend', async () => {
+    const demo = demoBackend({ agreed: true });
+    await launch({}, demo);
+    button(/^i$/).click();
+    await settle();
+    expect(text()).toContain('p_demo1234');
+    expect(text()).toContain('Delete my data');
+    expect(text()).not.toContain('Nickii Schamborski is live'); // no human status leaks here either
+
+    checkbox('archive').click();
+    await settle();
+    expect(demo.state.archiveQuotesOk).toBe(true);
+
+    root.querySelector<HTMLTextAreaElement>('textarea[name="report"]')!.value = 'something felt wrong';
+    button(/Send report/).click();
+    await settle();
+    expect(demo.state.reports).toEqual(['something felt wrong']);
+    expect(text()).toContain('Sent. Thank you.');
+
+    // Delete needs a second tap.
+    button(/^Delete my data$/).click();
+    expect(demo.state.deleted).toBe(false);
+    button(/Yes, delete everything/).click();
+    await settle();
+    expect(demo.state.deleted).toBe(true);
+    expect(demo.state.messages).toHaveLength(0);
+  });
+
+  it('invite mode: a wrong or missing code shows the invite message and keeps the screen', async () => {
+    const demo = demoBackend();
+    demo.state.inviteRequired = true;
+    const app = await launch({}, demo);
+    checkbox('agree').click();
+    checkbox('age').click();
+    button(/I agree/).click();
+    await settle();
+    expect(app.step).toBe('agreement');
+    expect(text()).toContain('needs an invitation code');
+    root.querySelector<HTMLInputElement>('input[name="invite"]')!.value = 'demo123';
+    button(/I agree/).click();
+    await settle();
+    expect(app.step).not.toBe('agreement');
+    expect(demo.state.agreed).toBe(true);
+  });
+
+  it('close returns to the chat', async () => {
+    await launch({}, demoBackend({ agreed: true }));
+    button(/^i$/).click();
+    await settle();
+    button(/Close/).click();
+    expect(root.querySelector('.info')).toBeNull();
+    expect(text()).toContain('CHAT');
   });
 });

@@ -176,7 +176,7 @@ export class LiveReceiver {
 
 /** Something with Supabase's `channel()` (kept structural so the shared package does not import the client type here). */
 export interface ChannelClient {
-  channel(name: string, opts?: { config: { broadcast: { self: boolean } } }): {
+  channel(name: string, opts?: { config: { broadcast: { self: boolean }; private?: boolean } }): {
     on(type: 'broadcast', filter: { event: string }, cb: (p: { payload: unknown }) => void): unknown;
     subscribe(cb?: (status: string) => void): unknown;
     send(msg: { type: 'broadcast'; event: string; payload: unknown }): Promise<unknown>;
@@ -186,7 +186,8 @@ export interface ChannelClient {
 
 /** One channel per transmission, named after the participant. Both sides join the same name. */
 export function supabaseLiveSignal(client: ChannelClient, participantId: string): LiveSignal {
-  const ch = client.channel(`live:${participantId}`, { config: { broadcast: { self: false } } });
+  // private: authorized by RLS on realtime.messages (migration 0006); nobody else can join this topic.
+  const ch = client.channel(`live:${participantId}`, { config: { broadcast: { self: false }, private: true } });
   const cbs = new Set<(m: SignalMessage) => void>();
   ch.on('broadcast', { event: 'signal' }, (p) => cbs.forEach((cb) => cb(p.payload as SignalMessage)));
   const ready = new Promise<void>((resolve) => {

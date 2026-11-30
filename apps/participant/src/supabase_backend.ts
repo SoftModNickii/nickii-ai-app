@@ -37,8 +37,34 @@ export function supabaseBackend(client: SupabaseClient): Backend {
       return (rows?.[0]?.agreed_at ?? null) !== null;
     },
 
-    async acceptAgreement(version, platform) {
-      check(await client.rpc('accept_agreement', { p_agreement_version: version, p_platform: platform }));
+    async acceptAgreement(version, platform, consent) {
+      check(await client.rpc('record_consent', {
+        p_agreement_version: version,
+        p_platform: platform,
+        p_age_confirmed: consent.ageConfirmed,
+        p_archive_quotes_ok: consent.archiveQuotesOk,
+        p_invite_code: consent.inviteCode ?? null,
+      }));
+    },
+
+    async myInfo() {
+      const row = check(await client.from('participants').select('pseudonym, archive_quotes_ok').eq('id', uid()).single());
+      if (!row) throw new Error('not a participant');
+      return { code: row.pseudonym as string, archiveQuotesOk: Boolean(row.archive_quotes_ok) };
+    },
+
+    async setArchiveQuotes(ok) {
+      check(await client.rpc('set_archive_quotes', { p_ok: ok }));
+    },
+
+    async deleteMyData() {
+      check(await client.rpc('delete_my_data'));
+      await client.auth.signOut();
+      userId = null;
+    },
+
+    async report(reason) {
+      check(await client.from('reports').insert({ participant_id: uid(), reason }));
     },
 
     async savePushSubscription(sub) {

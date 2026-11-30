@@ -4,13 +4,23 @@
 import type {
   HeadPoint, LinePosition, LineStatus, LiveSignal, MaskChannel, Message, Mode, OperatorStatus, ParticipantEvent, PushSubscriptionInfo,
 } from '@nickii/shared';
+import type { Consent } from './agreement';
 
 export interface Backend {
   /** Signs in (anonymous account, kept on the phone). Returns the account id. */
   signIn(): Promise<string>;
   /** True when this account has accepted the agreement. */
   hasAgreed(): Promise<boolean>;
-  acceptAgreement(version: string, platform: string): Promise<void>;
+  /** Records the consent (migration 0004 record_consent). ageConfirmed must be true. */
+  acceptAgreement(version: string, platform: string, consent: Consent): Promise<void>;
+  /** The participant's code (pseudonym) and current archive choice, for the Info screen. */
+  myInfo(): Promise<{ code: string; archiveQuotesOk: boolean }>;
+  /** Switch the optional "quotes in the public archive" consent on or off. */
+  setArchiveQuotes(ok: boolean): Promise<void>;
+  /** Deletes this participant's account and everything attached to it (GDPR Art. 17). */
+  deleteMyData(): Promise<void>;
+  /** "Report": tells Nickii something was wrong (App Store Guideline 1.2). */
+  report(reason: string): Promise<void>;
   savePushSubscription(sub: PushSubscriptionInfo): Promise<void>;
 
   /** Measured server clock offset (server - local) in ms, or null if it failed. */

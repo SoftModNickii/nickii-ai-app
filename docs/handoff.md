@@ -37,6 +37,12 @@ CI runs the same on GitHub (`.github/workflows/ci.yml`).
 - Added 15 Nov: head scan import in the console (PLY/OBJ), face capture on the iPhone (installable,
   auto-start, live dots), "Use my face as the head", live mask to the phone in LIVE.
 
+- Added 28 Nov: migration 0004 (consent log, delete my data, block, reports, word filter; 12 new PGlite
+  tests), consent screen with three boxes, legal pages under `public/legal/`, dataset export honours
+  `deletion_log`, docs: legal.md, app_store.md, package.md, costs.md. **Migrations 0004–0006 have not been run
+  on the live project yet** (docs/setup.md: `supabase db push` or paste in the SQL editor); until then
+  the new app build fails at `record_consent`.
+
 ## Not verified yet (needs real devices or a real Supabase project)
 - Everything in docs/setup.md step 9: install + push + badge on real iPhones (iOS 16.4–18.3 and 18.4+)
   and Android; Declarative Web Push behaviour; the iOS install-guide wording against current Safari.
@@ -50,6 +56,7 @@ CI runs the same on GitHub (`.github/workflows/ci.yml`).
    **[ask before any paid service]**.
 3. Milestone 5: Three.js mask driven by face-capture blendshapes (live channel from face capture to LIVE).
 4. Milestone 6: load test with ~200 fake participants; rehearse the runbook.
-5. Loops while away (`assets/loops` is empty); final agreement text and wording (`copy.ts`).
+5. Loops while away (`assets/loops` is empty); wording (`copy.ts`).
+7. After the performance: App Store track, docs/app_store.md.
 
 Keep CLAUDE.md rules: plain names, cite docs, say what is unverified, ask Nickii before paid services.

@@ -45,7 +45,7 @@ beforeAll(async () => {
     insert into public.operators (user_id) values ('${NICKII}');
   `);
   for (const u of [ALICE, BOB]) {
-    await as(u, () => db.query(`select * from public.accept_agreement('v1', 'ios')`));
+    await as(u, () => db.query(`select * from public.record_consent('v1', 'ios', true, false)`));
   }
 }, 60_000);
 
@@ -57,7 +57,7 @@ describe('clock', () => {
 });
 
 describe('participants', () => {
-  it('accept_agreement gives a pseudonym and records consent', async () => {
+  it('record_consent gives a pseudonym and records consent', async () => {
     const [me] = await as(ALICE, () => rows<{ pseudonym: string; agreed_at: string }>('select * from public.participants'));
     expect(me!.pseudonym).toMatch(/^p_[0-9a-f]{8}$/);
     expect(me!.agreed_at).toBeTruthy();
@@ -79,7 +79,7 @@ describe('participants', () => {
 
   it('signed out users read nothing and cannot accept the agreement', async () => {
     await as(null, () => fails('select * from public.participants'));
-    await as(null, () => fails(`select public.accept_agreement('v1', 'ios')`));
+    await as(null, () => fails(`select public.record_consent('v1', 'ios', true, false)`));
   });
 });
 
@@ -139,16 +139,16 @@ describe('inbox view', () => {
 describe('push subscriptions', () => {
   it('a participant stores and sees only their own', async () => {
     await as(ALICE, () => db.query(
-      `insert into public.push_subscriptions (participant_id, endpoint, p256dh, auth) values ($1, 'https://push.example/a', 'k', 'a')`, [ALICE]));
+      `insert into public.push_subscriptions (participant_id, endpoint, p256dh, auth) values ($1, 'https://web.push.apple.com/a', 'k', 'a')`, [ALICE]));
     await as(BOB, () => fails(
-      `insert into public.push_subscriptions (participant_id, endpoint, p256dh, auth) values ($1, 'https://push.example/x', 'k', 'a')`, [ALICE]));
+      `insert into public.push_subscriptions (participant_id, endpoint, p256dh, auth) values ($1, 'https://web.push.apple.com/x', 'k', 'a')`, [ALICE]));
     expect(await as(BOB, () => rows('select * from public.push_subscriptions'))).toHaveLength(0);
     expect(await as(ALICE, () => rows('select * from public.push_subscriptions'))).toHaveLength(1);
   });
 
   it('web push needs its keys', async () => {
     await as(ALICE, () => fails(
-      `insert into public.push_subscriptions (participant_id, endpoint) values ($1, 'https://push.example/nokeys')`, [ALICE]));
+      `insert into public.push_subscriptions (participant_id, endpoint) values ($1, 'https://web.push.apple.com/nokeys')`, [ALICE]));
   });
 });
 
