@@ -43,6 +43,7 @@ export function supabaseBackend(client: SupabaseClient): Backend {
         p_platform: platform,
         p_age_confirmed: consent.ageConfirmed,
         p_archive_quotes_ok: consent.archiveQuotesOk,
+        p_invite_code: consent.inviteCode ?? null,
       }));
     },
 

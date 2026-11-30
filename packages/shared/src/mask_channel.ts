@@ -12,7 +12,7 @@ export interface MaskChannel {
 }
 
 export function supabaseMaskChannel(client: ChannelClient, participantId: string): MaskChannel {
-  const ch = client.channel(`mask:${participantId}`, { config: { broadcast: { self: false } } });
+  const ch = client.channel(`mask:${participantId}`, { config: { broadcast: { self: false }, private: true } });
   const cbs = new Set<(f: string) => void>();
   ch.on('broadcast', { event: 'face' }, (p) => {
     const f = (p.payload as { f?: unknown } | null)?.f;

@@ -341,6 +341,23 @@ describe('info', () => {
     expect(demo.state.messages).toHaveLength(0);
   });
 
+  it('invite mode: a wrong or missing code shows the invite message and keeps the screen', async () => {
+    const demo = demoBackend();
+    demo.state.inviteRequired = true;
+    const app = await launch({}, demo);
+    checkbox('agree').click();
+    checkbox('age').click();
+    button(/I agree/).click();
+    await settle();
+    expect(app.step).toBe('agreement');
+    expect(text()).toContain('needs an invitation code');
+    root.querySelector<HTMLInputElement>('input[name="invite"]')!.value = 'demo123';
+    button(/I agree/).click();
+    await settle();
+    expect(app.step).not.toBe('agreement');
+    expect(demo.state.agreed).toBe(true);
+  });
+
   it('close returns to the chat', async () => {
     await launch({}, demoBackend({ agreed: true }));
     button(/^i$/).click();

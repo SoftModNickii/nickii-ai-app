@@ -12,4 +12,4 @@ try {
   console.error(err);
 }
 
-void new ConsoleApp({ root: document.getElementById('app')!, backend }).start();
+void new ConsoleApp({ root: document.getElementById('app')!, backend, participantUrl: (import.meta.env.VITE_PARTICIPANT_URL as string | undefined) || undefined }).start();

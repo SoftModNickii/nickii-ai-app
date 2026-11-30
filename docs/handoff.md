@@ -39,7 +39,7 @@ CI runs the same on GitHub (`.github/workflows/ci.yml`).
 
 - Added 28 Nov: migration 0004 (consent log, delete my data, block, reports, word filter; 12 new PGlite
   tests), consent screen with three boxes, legal pages under `public/legal/`, dataset export honours
-  `deletion_log`, docs: legal.md, app_store.md, package.md, costs.md. **Migrations 0004 and 0005 have not been run
+  `deletion_log`, docs: legal.md, app_store.md, package.md, costs.md. **Migrations 0004–0006 have not been run
   on the live project yet** (docs/setup.md: `supabase db push` or paste in the SQL editor); until then
   the new app build fails at `record_consent`.
 

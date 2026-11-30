@@ -53,12 +53,13 @@ Backend: Supabase (`supabase/`). Dataset tools: `dataset/`.
 - Money: no payments and no payment links in the app, ever. Donations go to a fiscal sponsor's page linked from schamborski.com; the sponsored fund pays project costs; Nickii receives no income (student visa). Nothing is booked in anyone else's name. docs/plan.md "Money", docs/app_store.md §4.
 - Never add an AI that answers participants on its own unless Nickii explicitly decides that.
 - Secrets (Supabase service key, VAPID private key, LiveKit secret) never go in the repo: `.env` only, listed in `.gitignore`.
+- Security: every table has RLS, every function is `security definer` with `set search_path = ''`, realtime topics are private, push endpoints are allow-listed, writes are rate-limited (docs/security.md). Re-run that review before each session. Never build DOM from strings; `h()` only.
 
 ## The plan
 Order of events, who does what, decisions taken: docs/plan.md. Mails Nickii sends: docs/emails.md.
 
 ## Rooms
-The app is one permanent app with rooms (modules): AI (the live sessions), Works, News, Archive, Calendar, Info — docs/modules.md. Content and on/off switches come from the server and need no release; a new kind of room is a module file plus a store update. No hot-pushed JavaScript into the store app.
+The app is one permanent app with rooms (modules): Nickii AI (the live sessions), Nickii Works, Nickii News, Nickii Blog, Nickii Essays, Archive, Calendar, Info — docs/modules.md. Content and on/off switches come from the server and need no release; a new kind of room is a module file plus a store update. No hot-pushed JavaScript into the store app.
 
 ## Open decisions
 Performance dates · disclosure (when participants learn it was her; the legal pages already say a human answers, docs/legal.md §3.1) · holding-line narrative script · 3D mask route (Blender + browser preferred) · AI assist level for Nickii (summaries/drafts she approves) · whether her face video (not just numbers) is recorded · Apple account (pay USD 99/yr herself) · Android via Google Play or web only · where the Info screen (code, archive toggle, delete, report) sits in the design · donation amounts and donor perks.

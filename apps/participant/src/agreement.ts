@@ -20,6 +20,9 @@ export interface AgreementText {
   archiveLabel: string;
   privacyLink: string;
   termsLink: string;
+  inviteLabel: string;
+  inviteRequired: string;
+  failed: string;
 }
 
 export const AGREEMENT: Record<Lang, AgreementText> = {
@@ -38,6 +41,9 @@ export const AGREEMENT: Record<Lang, AgreementText> = {
     archiveLabel: 'Short quotes from my texts may appear in the public archive of the work (optional, can be switched off later).',
     privacyLink: 'Privacy policy',
     termsLink: 'Rules',
+    inviteLabel: 'Invitation code (if you have one)',
+    inviteRequired: 'This needs an invitation code. Check the link or message you were given.',
+    failed: 'That did not work. Please try again.',
   },
   de: {
     title: 'Bevor du beginnst',
@@ -54,10 +60,26 @@ export const AGREEMENT: Record<Lang, AgreementText> = {
     archiveLabel: 'Kurze Zitate aus meinen Texten dürfen im öffentlichen Archiv des Werks erscheinen (freiwillig, später abschaltbar).',
     privacyLink: 'Datenschutz',
     termsLink: 'Regeln',
+    inviteLabel: 'Einladungscode (falls du einen hast)',
+    inviteRequired: 'Dafür brauchst du einen Einladungscode. Schau in den Link oder die Nachricht, die du bekommen hast.',
+    failed: 'Das hat nicht geklappt. Bitte versuch es noch einmal.',
   },
 };
 
 export interface Consent {
   ageConfirmed: boolean;
   archiveQuotesOk: boolean;
+  /** From the invitation link (?i=CODE or /i/CODE) or typed in. */
+  inviteCode?: string;
+}
+
+/** Reads an invitation code from the current URL: `?i=CODE` or a path ending in `/i/CODE`. */
+ export function inviteCodeFromUrl(href: string): string | null {
+  try {
+    const u = new URL(href);
+    const q = u.searchParams.get('i');
+    if (q && /^[A-Za-z0-9]{6,32}$/.test(q)) return q;
+    const m = u.pathname.match(/\/i\/([A-Za-z0-9]{6,32})\/?$/);
+    return m ? m[1]! : null;
+  } catch { return null; }
 }

@@ -27,3 +27,20 @@ grant select, insert, update on storage.objects to authenticated;
 create publication supabase_realtime;
 
 grant usage on schema public to anon, authenticated;
+
+-- Realtime authorization (migration 0006): Supabase's realtime.messages table and realtime.topic().
+create schema realtime;
+create table realtime.messages (
+  id uuid primary key default gen_random_uuid(),
+  topic text not null,
+  extension text not null default 'broadcast',
+  payload jsonb,
+  inserted_at timestamptz not null default now()
+);
+alter table realtime.messages enable row level security;
+create function realtime.topic() returns text language sql stable as $$
+  select nullif(current_setting('realtime.topic', true), '')
+$$;
+grant usage on schema realtime to anon, authenticated;
+grant select, insert on realtime.messages to anon, authenticated;
+grant execute on function realtime.topic() to anon, authenticated;

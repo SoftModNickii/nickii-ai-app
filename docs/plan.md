@@ -30,7 +30,8 @@ Nickii
 - [ ] Mail 4: immigration attorney, paid consultation — draft without recipient is in the SAIC Gmail drafts; pick the attorney from International Affairs' referral list (asked for in mail 1) or ailalawyer.com
 - [ ] If LCA cannot take it within ~3 weeks: mail 5, paid privacy lawyer
 - [ ] Supabase dashboard → Organization → Legal documents → accept the DPA; note the date in docs/legal.md
-- [ ] Merge PR #8; run migrations 0004 and 0005 on the live project (docs/setup.md step 3)
+- [ ] Supabase dashboard: Captcha on, MFA for her login, leaked-password protection (docs/security.md "Only Nickii can do")
+- [ ] Merge PR #8; run migrations 0004, 0005 and 0006 on the live project (docs/setup.md step 3)
 - [ ] Decide the performance dates (everything below is dated from them)
 
 Claude

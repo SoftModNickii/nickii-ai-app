@@ -21,6 +21,7 @@ export interface DemoHandle {
   state: {
     agreed: boolean;
     archiveQuotesOk: boolean;
+    inviteRequired: boolean;
     deleted: boolean;
     reports: string[];
     messages: Message[];
@@ -34,7 +35,7 @@ export interface DemoHandle {
 
 export function demoBackend(opts: { agreed?: boolean } = {}): DemoHandle {
   const state: DemoHandle['state'] = {
-    agreed: opts.agreed ?? false, archiveQuotesOk: false, deleted: false, reports: [], messages: [], events: [], pushSubscriptions: 0, line: null, presence: [], signals: [],
+    agreed: opts.agreed ?? false, archiveQuotesOk: false, inviteRequired: false, deleted: false, reports: [], messages: [], events: [], pushSubscriptions: 0, line: null, presence: [], signals: [],
   };
   let status: OperatorStatus = { state: 'live', status_word: 'LISTENING', updated_t_ms: Date.now() };
   const heads = new Map<string, HeadPoint[]>();
@@ -61,6 +62,7 @@ export function demoBackend(opts: { agreed?: boolean } = {}): DemoHandle {
     async hasAgreed() { return state.agreed; },
     async acceptAgreement(_v, _p, consent) {
       if (!consent.ageConfirmed) throw new Error('age confirmation required');
+      if (state.inviteRequired && consent.inviteCode?.toUpperCase() !== 'DEMO123') throw Object.assign(new Error('invite code required'), { code: 'P0002' });
       state.agreed = true;
       state.archiveQuotesOk = consent.archiveQuotesOk;
     },

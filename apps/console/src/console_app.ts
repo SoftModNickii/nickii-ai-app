@@ -3,7 +3,7 @@
 
 import {
   clear, h, LiveSender, ServerClock, type ConsoleStats, type LiveState, type InboxRow, type LineEntry, type Message, type OperatorEventName,
-  type OperatorStatus, type Report,
+  type OperatorStatus, type Report, type Invite,
 } from '@nickii/shared';
 import { ComposeTiming } from './compose_timing';
 import type { ConsoleBackend, OperatorEventInput, Unsubscribe } from './console_backend';
@@ -25,6 +25,8 @@ export interface ConsoleOptions {
   statsMs?: number;
   /** Decides when "today" starts in the numbers. */
   timezone?: string;
+  /** Where the participant app lives, for invitation links (VITE_PARTICIPANT_URL). */
+  participantUrl?: string;
   /** Camera access (tests replace it). */
   getCamera?: (audio: boolean) => Promise<MediaStream>;
   /** 3D preview of the head scan (tests replace it). */
@@ -49,6 +51,7 @@ export class ConsoleApp {
   private headPanel: HeadPanel | null = null;
   private online = new Set<string>();
   private reports: Report[] = [];
+  private invites: Invite[] = [];
   private terms: string[] = [];
   private subs: Unsubscribe[] = [];
   private timers: ReturnType<typeof setInterval>[] = [];
@@ -192,6 +195,7 @@ export class ConsoleApp {
     e.blockBtn.onclick = () => void this.toggleBlock();
     e.notice = h('p', { class: 'notice', attrs: { role: 'status' } });
     e.reports = h('div', { class: 'reports' });
+    e.access = h('div', { class: 'access' });
     e.terms = h('div', { class: 'terms' });
     const termInput = h('input', { placeholder: 'word or phrase', attrs: { 'aria-label': 'Filter term' } });
     const termBtn = h('button', { type: 'button', class: 'btn secondary small' }, 'Add term');
@@ -239,6 +243,7 @@ export class ConsoleApp {
       h('section', { class: 'col col-control' },
         h('h2', {}, 'Holding line'), e.line, e.preview, e.camStatus,
         h('h2', {}, 'Push to all'), bc, bcBtn,
+        h('h2', {}, 'Access'), e.access,
         h('h2', {}, 'Reports'), e.reports,
         h('h2', {}, 'Filter terms'), e.terms, e.termRow,
         h('h2', {}, 'Face capture'), e.faceDetail,
@@ -265,15 +270,17 @@ export class ConsoleApp {
   // ------------------------------------------------------------------ safety: block, reports, filter terms
 
   private async reloadSafety() {
-    [this.reports, this.terms] = await Promise.all([
+    [this.reports, this.terms, this.invites] = await Promise.all([
       this.b.loadReports().catch(() => this.reports),
       this.b.loadBlockedTerms().catch(() => this.terms),
+      this.b.listInvites().catch(() => this.invites),
     ]);
     this.renderSafety();
   }
 
   private renderSafety() {
     if (!this.el.reports) return;
+    this.renderAccess();
     this.el.reports.replaceChildren(...(this.reports.length === 0 ? [h('p', { class: 'quiet small' }, 'No open reports')] : this.reports.map((r) => {
       const who = this.inbox.find((x) => x.participant_id === r.participant_id)?.pseudonym ?? r.participant_id.slice(0, 8);
       const done = h('button', { type: 'button', class: 'btn secondary small' }, 'Handled');
@@ -295,6 +302,44 @@ export class ConsoleApp {
       };
       return h('span', { class: 'term' }, t, rm);
     })));
+  }
+
+  private renderAccess() {
+    const mode = this.status?.access_mode ?? 'open';
+    const toggle = h('button', { type: 'button', class: 'btn secondary small' }, mode === 'open' ? 'Switch to invite only' : 'Switch to open');
+    toggle.onclick = async () => {
+      const next = mode === 'open' ? 'invite' : 'open';
+      await this.b.setStatus({ access_mode: next });
+      this.status = { ...this.status!, access_mode: next };
+      this.renderAccess();
+    };
+    const count = h('input', { type: 'number', value: '10', attrs: { min: '1', max: '200', 'aria-label': 'How many codes' } });
+    const uses = h('input', { type: 'number', value: '1', attrs: { min: '1', max: '1000', 'aria-label': 'Uses per code' } });
+    const note = h('input', { placeholder: 'note (e.g. session 1, friends)', attrs: { 'aria-label': 'Invite note' } });
+    const make = h('button', { type: 'button', class: 'btn secondary small' }, 'Make codes');
+    make.onclick = async () => {
+      const made = await this.b.createInvites(Number(count.value) || 1, Number(uses.value) || 1, note.value.trim());
+      this.invites = [...made, ...this.invites];
+      this.renderAccess();
+    };
+    const copy = h('button', { type: 'button', class: 'btn secondary small' }, 'Copy links');
+    copy.onclick = () => {
+      const base = this.o.participantUrl ?? location.origin;
+      const text = this.invites.filter((i) => i.uses_left > 0).map((i) => `${base}/?i=${i.code}`).join('\n');
+      void navigator.clipboard?.writeText(text);
+      this.setNotice('Invitation links copied');
+    };
+    const list = h('div', { class: 'invites' }, ...this.invites.slice(0, 50).map((i) => {
+      const rm = h('button', { type: 'button', class: 'btn secondary small' }, '×');
+      rm.onclick = async () => { await this.b.deleteInvite(i.code); this.invites = this.invites.filter((x) => x.code !== i.code); this.renderAccess(); };
+      return h('span', { class: `term ${i.uses_left === 0 ? 'used' : ''}` }, `${i.code} · ${i.uses_left}`, i.note ? ` · ${i.note}` : '', rm);
+    }));
+    this.el.access!.replaceChildren(
+      h('p', { class: 'quiet small' }, mode === 'open' ? 'Open: anyone with the link can join.' : 'Invite only: new participants need a code.'),
+      toggle,
+      h('div', { class: 'row' }, count, uses, note, make, copy),
+      list,
+    );
   }
 
   private async addTerm(input: HTMLInputElement) {

@@ -1,7 +1,7 @@
 // Screens shown before the chat opens: install guide, open-in-browser, agreement, activate, blocked.
 
 import { h, type Platform } from '@nickii/shared';
-import { AGREEMENT, type Consent } from './agreement';
+import { AGREEMENT, inviteCodeFromUrl, type Consent } from './agreement';
 import { GATE, IOS_STEPS, LABELS, type Lang, type Text } from './copy';
 import { ghostHeadSvg } from './ghost_head';
 
@@ -85,6 +85,9 @@ export function agreementScreen(lang: Lang, onAgree: (consent: Consent) => Promi
   const agree = box('agree', a.agreeLabel);
   const age = box('age', a.ageLabel);
   const archive = box('archive', a.archiveLabel);
+  const invite = h('input', { class: 'invite', attrs: { name: 'invite', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: a.inviteLabel, 'aria-label': a.inviteLabel, maxlength: '32' } });
+  invite.value = inviteCodeFromUrl(location.href) ?? '';
+  const error = h('p', { class: 'error', attrs: { role: 'alert' }, hidden: true });
   const button = h('button', { class: 'btn', type: 'button', disabled: true }, LABELS.agree);
   const update = () => { button.disabled = !(agree.input.checked && age.input.checked); };
   agree.input.onchange = update;
@@ -92,8 +95,12 @@ export function agreementScreen(lang: Lang, onAgree: (consent: Consent) => Promi
   button.onclick = async () => {
     if (!(agree.input.checked && age.input.checked)) return;
     button.disabled = true;
+    error.hidden = true;
     try {
-      await onAgree({ ageConfirmed: true, archiveQuotesOk: archive.input.checked });
+      await onAgree({ ageConfirmed: true, archiveQuotesOk: archive.input.checked, inviteCode: invite.value.trim() || undefined });
+    } catch (err) {
+      error.textContent = isInviteError(err) ? a.inviteRequired : a.failed;
+      error.hidden = false;
     } finally { update(); }
   };
   return frame(
@@ -104,9 +111,15 @@ export function agreementScreen(lang: Lang, onAgree: (consent: Consent) => Promi
         h('a', { href: legal('privacy.html'), target: '_blank', rel: 'noopener' }, a.privacyLink),
         ' · ',
         h('a', { href: legal('terms.html'), target: '_blank', rel: 'noopener' }, a.termsLink)),
-      agree.el, age.el, archive.el),
+      agree.el, age.el, archive.el, invite, error),
     button,
   );
+}
+
+/** Postgres errcode P0002 from record_consent() = invite code required or used up. */
+function isInviteError(err: unknown): boolean {
+  const e = err as { code?: string; message?: string } | null;
+  return e?.code === 'P0002' || /invite code/i.test(e?.message ?? '');
 }
 
 export function activateScreen(lang: Lang, onActivate: () => Promise<boolean>): HTMLElement {

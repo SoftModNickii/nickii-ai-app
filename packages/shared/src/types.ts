@@ -55,6 +55,15 @@ export interface OperatorStatus {
   updated_t_ms: number;
   /** Published head scan (Storage public_assets/head/<version>.bin); null/absent = placeholder head. */
   head_version?: string | null;
+  /** migration 0006: 'open' = anyone with the link may join; 'invite' = a code is needed. */
+  access_mode?: 'open' | 'invite';
+}
+
+export interface Invite {
+  code: string;
+  uses_left: number;
+  note: string | null;
+  created_at: string;
 }
 
 export interface PushSubscriptionRow {
